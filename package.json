@@ -18,12 +18,14 @@
     "check:env": "tsx --env-file=.env.local scripts/check-env.ts",
     "test:unit": "vitest run tests/unit",
     "test:int": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/integration --pool=forks --no-file-parallelism",
-    "test": "npm run test:unit && npm run test:int"
+    "test": "npm run test:unit && npm run test:int",
+    "seed": "tsx --env-file=.env.local scripts/seed/index.ts",
+    "seed:reset": "tsx --env-file=.env.local scripts/seed/index.ts --reset"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
-    "@supabase/ssr": "^0.12.7",
-    "@supabase/supabase-js": "^2.119.2",
+    "@supabase/ssr": "0.10.0",
+    "@supabase/supabase-js": "2.105.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "date-fns": "^4.4.0",
