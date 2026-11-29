@@ -160,7 +160,7 @@ describe("T8 — issuer and audience", () => {
   });
   it("claims with the wrong shape (non-uuid ids, ver 0) are rejected", async () => {
     const now = Math.floor(Date.now() / 1000);
-    const bad = async (claims: object) =>
+    const bad = async (claims: Record<string, unknown>) =>
       verifyTicketToken(cfg, await new SignJWT(claims).setProtectedHeader({ alg: "EdDSA", kid: "k1" }).setIssuer("tessera").setAudience("tessera-door").setIssuedAt(now).setExpirationTime(now + 60).sign(k1.privateKey));
     expect((await bad({ tid: "nope", eid: EID, ver: 1 })).ok).toBe(false);
     expect((await bad({ tid: TID, eid: EID, ver: 0 })).ok).toBe(false);
