@@ -146,7 +146,7 @@ begin
   -- (blueprint seat table); a removed/declined seat stays as it is.
   update public.crew_seats set status = 'paid', paying_since = null
    where hold_item_id = it.id
-     and (status in ('claimed', 'paying', 'payment_failed') or (status = 'released' and it.released_reason = 'expired'));
+     and (status in ('paying', 'payment_failed') or (status = 'released' and it.released_reason = 'expired'));
 
   perform public._refresh_hold_status(it.hold_id);
   return jsonb_build_object('status', v_status);
@@ -250,6 +250,8 @@ begin
     when 'payment_failed'     then public._on_payment_failed(p_provider, p_ref, p_payment_id, p_failure)
     when 'payment_canceled'   then public._on_payment_failed(p_provider, p_ref, p_payment_id, 'canceled')
     when 'payment_processing' then public._on_payment_processing(p_provider, p_ref, p_payment_id)
+    when 'refund_succeeded'   then public._on_refund_event(p_provider, p_ref, true, null)
+    when 'refund_failed'      then public._on_refund_event(p_provider, p_ref, false, p_failure)
     else jsonb_build_object('status', 'ignored')
   end;
 

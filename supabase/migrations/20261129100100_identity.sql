@@ -32,7 +32,7 @@ begin
     if new.id is distinct from old.id
        or new.email is distinct from old.email
        or new.is_platform_admin is distinct from old.is_platform_admin then
-      perform public.app_error('forbidden', 'TS403');
+      raise exception 'forbidden' using errcode = 'TS403';
     end if;
   end if;
   return new;

@@ -170,6 +170,7 @@ describe("commerce constraints", () => {
       await c.query("insert into refunds (order_id, payment_id, amount_cents, reason) values ($1,$2,2952,'late_payment_no_stock')", [o, p]);
       expect((await expectError(c, "insert into refunds (order_id, payment_id, amount_cents, reason) values ($1,$2,2952,'late_payment_no_stock')", [o, p])).constraint).toBe("refunds_inflight_idx");
       await c.query("insert into refunds (order_id, payment_id, amount_cents, reason) values ($1,$2,2952,'duplicate_payment')", [o, p]); // other reason: allowed
+      await c.query("update refunds set status='processing' where reason='late_payment_no_stock' and payment_id=$1", [p]); // a refund must pass through processing
       await c.query("update refunds set status='succeeded' where reason='late_payment_no_stock' and payment_id=$1", [p]);
       await c.query("insert into refunds (order_id, payment_id, amount_cents, reason) values ($1,$2,2952,'late_payment_no_stock')", [o, p]); // slot freed
     });
