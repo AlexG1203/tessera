@@ -90,3 +90,16 @@ export async function payEvent(
 ) {
   return rpc<any>(c, "apply_payment_event", opts.provider ?? "mock", opts.eventId ?? eventId(), type, payment.ref ?? null, payment.id, payment.amount ?? null, opts.failure ?? null, "{}");
 }
+
+/** A fully paid order. Returns the order and its tickets. */
+export async function paidOrder(c: Db, w: World, userIdx = 0, qty = 1) {
+  const s = await startOrder(c, w, userIdx, qty);
+  await payEvent(c, "payment_succeeded", { id: s.paymentId, amount: s.order.order.total_cents });
+  const tickets = await q<any>("select t.* from tickets t join order_items oi on oi.id = t.order_item_id where oi.order_id = $1 order by t.seq", [s.orderId]);
+  return { ...s, tickets };
+}
+
+/** Assign a user as door staff for an event. */
+export async function addStaff(event: string, user: string, role: "scanner" | "lead") {
+  await q("insert into event_staff (event_id, user_id, role) values ($1,$2,$3) on conflict (event_id, user_id) do update set role = excluded.role", [event, user, role]);
+}
