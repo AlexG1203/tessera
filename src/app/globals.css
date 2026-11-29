@@ -1,26 +1,125 @@
 @import "tailwindcss";
 
+/*
+ * Tessera design tokens (blueprint §9). Warm, editorial, tactile.
+ * Contrast notes (computed with WCAG 2.x, see docs/plan/01 R-27):
+ *  - Terracotta on Sand is 4.10:1 and Warning on Sand is 3.92:1 -> do NOT use them as normal-size text on Sand.
+ *  - Disabled (#9A9288) is exempt from contrast rules, never use it for readable content.
+ */
+@theme {
+  /* Core palette */
+  --color-ink: #14110f;
+  --color-paper: #f6f2ea;
+  --color-sand: #e9e1d2;
+  --color-terracotta: #c23b1f;
+  --color-lapis: #2d3db4;
+
+  /* Semantic */
+  --color-success: #1f7a4d;
+  --color-warning: #9a6200;
+  --color-danger: #b42318;
+  --color-info: #2d3db4;
+
+  /* Text */
+  --color-text: #14110f;
+  --color-text-secondary: #5b544c;
+  --color-text-disabled: #9a9288;
+  --color-on-primary: #ffffff;
+
+  /* Studio surfaces */
+  --color-studio-bg: #f4f5f7;
+  --color-studio-panel: #ffffff;
+  --color-studio-border: #e3e5e8;
+
+  /* Typography */
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 22px;
+  --text-2xl: 28px;
+  --text-3xl: 36px;
+  --text-4xl: 48px;
+  --text-5xl: 64px;
+
+  /* 4px base spacing: p-1=4, 2=8, 3=12, 4=16, 6=24, 8=32, 12=48, 16=64, 24=96 */
+  --spacing: 4px;
+
+  /* Radii: 4 inputs/chips, 8 cards/modals, 999 status pills ONLY */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-pill: 999px;
+
+  /* Elevation: borders first, one shadow token for popovers and sheets */
+  --shadow-pop: 0 8px 24px rgba(20, 17, 15, 0.12);
+
+  /* Breakpoints */
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1440px;
+
+  /* Motion: 150 to 250 ms, ease-out, transform and opacity only */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: light;
+  --background: var(--color-paper);
+  --foreground: var(--color-ink);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Studio uses the same tokens at higher density with cooler neutral surfaces */
+[data-area="studio"] {
+  --background: var(--color-studio-bg);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--background);
+    color: var(--foreground);
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-size: var(--text-base);
+    line-height: 1.5;
+    font-weight: 400;
+  }
+  [data-area="studio"] body,
+  body[data-area="studio"] {
+    font-size: var(--text-sm);
+  }
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-display);
+    line-height: 1.2;
+    font-weight: 500;
+  }
+  /* Visible focus ring: 2px Lapis, offset 2 (blueprint §9 accessibility) */
+  :focus-visible {
+    outline: 2px solid var(--color-lapis);
+    outline-offset: 2px;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

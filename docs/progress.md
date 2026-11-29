@@ -1,0 +1,23 @@
+# Progress log (real measurements; used for the H8 velocity check)
+
+Format: `YYYY-MM-DD HH:MM | task | note`. Times are local (Europe/Bucharest).
+
+## Environment facts (checked, not assumed)
+- Node 20.12.2, npm 10.8.1, git 2.47.0. Docker CLI present, **engine not running** at P0.
+- Next.js **16.4.6** (uses `proxy.ts`, not `middleware.ts`; async `cookies()`), React 19.3, Tailwind **4.3.3** (CSS-first `@theme`).
+- `create-next-app` generated `AGENTS.md` telling agents to read `node_modules/next/dist/docs/` before coding. Followed.
+- **Vitest pinned to 3.2.7**: Vitest 5 / Vite 8 require Node >= 20.19 or 22; this machine has 20.12.2. Forcing the install was rejected.
+- `npm audit` reports 3 issues (1 moderate, 2 critical) **all inside Vitest 3's own dependencies** (`@vitest/mocker`, `tinypool`); the only fix is Vitest 5 (needs Node 22). They affect the local test runner only, not the deployed app or any user data. Accepted; revisit if Node is upgraded.
+
+## P0 — Setup
+- 2026-11-29 | scaffold Next.js app, deps, tsconfig strict (+noUncheckedIndexedAccess), prettier, vitest | done
+- 2026-11-29 | `.env.example` + `src/lib/config/env.ts` (Zod, production guard rails) | 11 tests; a mutation check proved the MOCK_DELAY_MS=0 test catches the bug it was written for
+- 2026-11-29 | design tokens (Tailwind v4 `@theme`), fonts (Fraunces/Geist/Geist Mono), Logo, Money, Button, DemoChip, token page | all 8 colours + pill radius verified in the production CSS bundle
+- 2026-11-29 | `pricing.ts` + tests | the 19 distinct all-in prices of the blueprint catalog are reproduced exactly from whole-euro face prices
+- 2026-11-29 | Supabase clients (browser/server/admin), `proxy.ts` session refresh + protected-area redirect, `safeNext` | 37 unit tests pass
+- 2026-11-29 | ESLint `no-restricted-imports` for server-only modules | proven: a deliberate bad import fails lint
+- Mutation-check finding: the explicit backslash rule in `safeNext` is redundant (the WHATWG URL parser already turns `/\x` into `//x`). Kept as cheap defence in depth; tests assert the outcome, not which line catches it.
+
+## Not yet done in P0 (needs the owner)
+- Supabase project + Vercel project + deployment (owner creates accounts; secrets go in `.env.local`/Vercel, never in chat).
+- Docker Desktop must be running before P1 (real Postgres for T1/T2/T3/T7/T9).

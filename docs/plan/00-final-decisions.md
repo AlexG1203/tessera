@@ -1,0 +1,53 @@
+# TESSERA — FINAL DECISIONS (supersedes any "default" or "approval needed" wording in files 01–10)
+
+> Made on 2026-11-29 by the implementer (Claude), at the owner's instruction: "you need to decide because you will implement it". Where a plan file says "needs approval" or gives a default, **this file wins**. The owner may reverse any item; each entry says what reversing costs.
+
+## 1. Product and scope decisions
+
+| ID | Decision (FINAL) | Why | Cost of reversing later |
+|---|---|---|---|
+| R-01 | **Ticket transfer (S7) is excluded.** No table, route, button or copy. Scope-guard test enforces it | The blueprint never gave it a table, endpoint or state rules, so it cannot be built correctly from the document | ~2 h plus a rewrite of invariant I-20 (design sketch in §61.8) |
+| R-05 | `DEMO_HOLD_SECONDS` shortens **Crew Plan holds only**. Single-buyer checkout stays at 10 min. **Default demo value: 120 s** (the blueprint says "for example 90") | Scenario 1 steps 4–7 need two logins and two payments inside one hold; 90 s is too tight for a first run. Change it by env var, no code change | none (env var) |
+| R-06 | Footer reads "Tessera — a prototype by EPS". Never "built on / runs on the EPS engine". README states "standalone prototype, no EPS integration" | No EPS code or API is used, so the claim would be false | copy only |
+| R-09 | **Per-minute jobs run through Supabase `pg_cron` plus expiry-on-read.** Vercel Cron only for the daily `reconcile` and `retry-refunds`. No dependency on a Vercel paid plan | Works on any plan, and correctness never depends on a scheduler | none |
+| R-11 | **Refunds do not restock** (`quantity_sold` keeps refunded tickets) | Only this reading makes the blueprint's own 89 % / 91 % check-in figures true | would change seed numbers A1/A10 |
+| R-16 | Navigation shows only what is built. Map, organizer-page link, Promo, Analytics, Orders and Team are hidden behind `FEATURE_*` flags (default off) | "Say what is simulated" (BP principle 8) | flip a flag |
+| R-26 | Ask model = **`claude-opus-5-5`**, effort `low`, 3 s timeout, no retries. **If the measured p95 is over 2.5 s or the fallback rate over 20 %, I switch to `claude-haiku-5-5` without asking** and record the measurement in `docs/progress.md`. The rules fallback always exists | Quality first, with a hard latency backstop; both models support the same structured-output call | env var `ANTHROPIC_MODEL` |
+| OQ-A | **CSV export is owner/manager only.** Viewers can list attendees but not export | An export is bulk personal data and is audited; the blueprint calls viewers "read-only" | one boolean |
+| R-34 | "This weekend" = Fri–Sun of the ISO week containing *today + 1 day* | Makes the Ask demo correct from Sun 29 Nov through Sat 5 Dec | none |
+
+## 2. Environment decisions (checked on this machine today)
+
+| Item | Finding | Decision |
+|---|---|---|
+| Node.js | **v20.12.2** (plan assumed 22 LTS) | **Keep Node 20.12.2.** Next.js needs ≥ 20.9. Pin `"engines": {"node": ">=20.9"}`. If any dependency refuses it, install Node 22 LTS then |
+| npm | 10.8.1 | use npm |
+| Git | 2.47.0; the project folder is **not** a repo | `git init` inside `tessera/` (the app folder), not in the parent |
+| Docker | CLI 27.3.1 installed, **engine not running** | **You start Docker Desktop** before the first database task. It is the test database (real Postgres, needed for T1/T2/T3/T7/T9). If it will not start, fallback = a second throwaway Supabase cloud project for tests (slower; T1 still valid) |
+| Supabase CLI | not installed | install as a dev dependency inside the app (`npm i -D supabase`); no global install |
+| Stripe CLI | not installed | **not needed until the payments phase.** Build and prove everything with the mock provider first; install the CLI (`winget install Stripe.StripeCli`) only when I reach the Stripe step |
+| Repo layout | `Nibiru Claude\` holds the blueprint and `plan\` | application goes in `Nibiru Claude\tessera\` with its own git history; a copy of `plan\` is committed to `tessera\docs\plan\` |
+
+## 3. Build-order decisions
+
+1. **Mock payments and rules-mode Ask are the defaults from day one**; Stripe and the Anthropic model are switched on at their phases, so a missing key never blocks progress.
+2. **Order of work follows the blueprint phases P0 → P7** with the cut ladder in §57 applied by the clock.
+3. **I start with P0 and P1** (foundation, then the transactional core) and stop at the `p1-gate` for your review before continuing. This is the only phase where a mistake is expensive.
+4. **I write `docs/progress.md` after every task**, with real start/finish times, so the H8 velocity check uses measurements.
+
+## 4. What only you can do (cannot be delegated to me)
+
+| When | Action | Blocking? |
+|---|---|---|
+| Before P0 | Start **Docker Desktop** (wait until it says "running") | yes, for P1 tests |
+| Before P0 ends | Create accounts and send me **only the non-secret identifiers**: a GitHub private repo URL (optional), a **Supabase project** (URL, publishable key, project ref) and a **Vercel project** | Supabase blocks cloud deploy only; local work proceeds without it |
+| At the P1 gate | Put the **Supabase service-role key, DB password and any other secret** into `.env.local` / Vercel yourself. **Do not paste secrets into this chat** | yes, for cloud |
+| At P2 (optional) | Stripe test-mode keys + install Stripe CLI | no (mock first) |
+| At P6 (optional) | Anthropic API key with a spend limit | no (rules fallback) |
+| At P7 | Human review of screenshots; run the rehearsals with me | yes |
+
+## 5. Changes this file makes to earlier files
+
+- `01` AS-9: Node 20.12.2 accepted (≥ 20.9). `02` §9.1 same.
+- `08b` §59.0 step 4: default `DEMO_HOLD_SECONDS=120`.
+- `10` §E: all items resolved here.
