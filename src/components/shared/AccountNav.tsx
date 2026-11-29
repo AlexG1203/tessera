@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getSessionUser } from "@/lib/auth/session";
-import { logoutAction } from "@/features/auth/actions";
+import { logoutAction } from "@/server/auth-actions";
 
 /**
  * The only part of the header that depends on who is signed in. It reads cookies, so it is rendered inside <Suspense>:

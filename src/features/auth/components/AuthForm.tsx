@@ -5,7 +5,7 @@ import { useActionState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import type { FormState } from "@/lib/schemas/auth";
-import { loginAction, registerAction } from "../actions";
+import { loginAction, registerAction } from "@/server/auth-actions";
 
 const initial: FormState = { ok: false };
 
