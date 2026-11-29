@@ -21,3 +21,9 @@ Format: `YYYY-MM-DD HH:MM | task | note`. Times are local (Europe/Bucharest).
 ## Not yet done in P0 (needs the owner)
 - Supabase project + Vercel project + deployment (owner creates accounts; secrets go in `.env.local`/Vercel, never in chat).
 - Docker Desktop must be running before P1 (real Postgres for T1/T2/T3/T7/T9).
+
+## P1 — Transactional core (in progress)
+- 2026-11-29 | Docker Desktop started; `supabase start` needed two attempts (first background run died with its shell; images cached on retry). Local stack: API 54321, DB 54322.
+- 2026-11-29 | migrations 0001 (helpers), 0002 (identity), 0003 (catalog) applied from zero on real Postgres.
+- 2026-11-29 | `tests/integration/schema.test.ts` (15) + `security-grants.test.ts` (4) = 19 tests pass. fee_cents SQL == TS for all 100,001 prices 0..100000.
+- **Finding C-1** (see docs/plan/00-final-decisions.md §6): function privileges. Fixed with `lock_function_privileges()`; mutation-verified.

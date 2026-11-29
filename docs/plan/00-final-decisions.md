@@ -51,3 +51,12 @@
 - `01` AS-9: Node 20.12.2 accepted (≥ 20.9). `02` §9.1 same.
 - `08b` §59.0 step 4: default `DEMO_HOLD_SECONDS=120`.
 - `10` §E: all items resolved here.
+
+## 6. Corrections discovered while building (supersede earlier plan text)
+
+| # | Finding | Correction |
+|---|---|---|
+| C-1 | Plan §17.1 / §20 assumed `alter default privileges ... revoke execute` would keep new functions private. **On Supabase it does not**: the local stack grants EXECUTE on new `public` functions to `anon`, `authenticated`, `service_role`, and PostgreSQL grants PUBLIC execute on creation, which no default privilege can remove. Found by `security-grants.test.ts` (a fresh `SECURITY DEFINER` function was callable by anon). | **Every migration ends with `select public.lock_function_privileges();`** (defined in migration 0001), followed by explicit `grant execute ... to anon, authenticated` for the few allowlisted public functions. The allowlist lives in `tests/integration/security-grants.test.ts`; a migration that forgets the sweep fails two tests (verified by mutation). |
+| C-2 | Vitest 3.2.7 (Node 20.12 compatible); the latest Vitest 5 needs Node >= 20.19/22. `npm audit` reports 3 issues inside Vitest's own dependencies. | Accepted for the local test runner only; revisit when Node is upgraded. |
+| C-3 | `create-next-app` 16.4.6 uses `proxy.ts`; `supabase init` now writes `config.jsonc` (not `config.toml`). | Plan file names updated by reference only. |
+| C-4 | Windows: Node resolves `/tmp` to `C:\tmp`; heredocs with quotes break in bash. | Scripts write temp files inside the project; large files are written with the Write tool. |

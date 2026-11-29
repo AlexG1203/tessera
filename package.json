@@ -17,7 +17,7 @@
     "keys:generate": "tsx scripts/gen-qr-keys.ts",
     "check:env": "tsx --env-file=.env.local scripts/check-env.ts",
     "test:unit": "vitest run tests/unit",
-    "test:int": "vitest run tests/integration --pool=forks --no-file-parallelism",
+    "test:int": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/integration --pool=forks --no-file-parallelism",
     "test": "npm run test:unit && npm run test:int"
   },
   "dependencies": {
