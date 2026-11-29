@@ -20,7 +20,8 @@
     "test:int": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/integration --pool=forks --no-file-parallelism",
     "test": "npm run test:unit && npm run test:int",
     "seed": "tsx --env-file=.env.local scripts/seed/index.ts",
-    "seed:reset": "tsx --env-file=.env.local scripts/seed/index.ts --reset"
+    "seed:reset": "tsx --env-file=.env.local scripts/seed/index.ts --reset",
+    "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test --project=desktop"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",
@@ -39,6 +40,8 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/pg": "^8.23.1",

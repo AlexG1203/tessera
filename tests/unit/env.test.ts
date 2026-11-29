@@ -105,3 +105,15 @@ describe("env validation", () => {
     expect(b.mod.crewHoldSeconds(b.env)).toBe(900);
   });
 });
+
+describe("login rate limit setting", () => {
+  it("defaults to 10 per minute and may be raised outside production", async () => {
+    expect((await load()).env.LOGIN_RATE_LIMIT_PER_MINUTE).toBe(10);
+    expect((await load({ LOGIN_RATE_LIMIT_PER_MINUTE: "1000" })).env.LOGIN_RATE_LIMIT_PER_MINUTE).toBe(1000);
+  });
+  it("production may not exceed 20 (a test-only relaxation cannot reach production)", async () => {
+    const prod = { APP_ENV: "production", PAYMENT_PROVIDER: "stripe", STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x", NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_live_x", CRON_SECRET: "x".repeat(32) };
+    expect((await load({ ...prod, LOGIN_RATE_LIMIT_PER_MINUTE: "20" })).env.LOGIN_RATE_LIMIT_PER_MINUTE).toBe(20);
+    await expect(load({ ...prod, LOGIN_RATE_LIMIT_PER_MINUTE: "1000" })).rejects.toThrow(/LOGIN_RATE_LIMIT_PER_MINUTE/);
+  });
+});

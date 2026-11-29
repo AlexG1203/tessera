@@ -73,6 +73,8 @@ const schema = z
 
     CRON_SECRET: z.string().optional(),
     REFUND_MAX_ATTEMPTS: posInt(10),
+    /** Sign-in/registration attempts per IP per minute. Tests raise it; production must keep the default (see guard below). */
+    LOGIN_RATE_LIMIT_PER_MINUTE: posInt(10),
 
     FEATURE_PROMO: bool,
     FEATURE_ORG_PAGE: bool,
@@ -101,6 +103,7 @@ const schema = z
       if (e.PAYMENT_PROVIDER === "mock") add("PAYMENT_PROVIDER", "mock payments are forbidden in production");
       if (e.DEMO_HOLD_SECONDS !== undefined) add("DEMO_HOLD_SECONDS", "forbidden in production");
       if (e.DEMO_DOOR_ALWAYS_OPEN) add("DEMO_DOOR_ALWAYS_OPEN", "forbidden in production");
+      if (e.LOGIN_RATE_LIMIT_PER_MINUTE > 20) add("LOGIN_RATE_LIMIT_PER_MINUTE", "may not exceed 20 in production");
       if (blank(e.CRON_SECRET) || (e.CRON_SECRET ?? "").length < 32)
         add("CRON_SECRET", "must be at least 32 characters in production");
     }

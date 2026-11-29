@@ -1,6 +1,7 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { hardenCookie } from "./cookie-options";
 
 /**
  * User-scoped client for server components, route handlers and server actions.
@@ -15,7 +16,7 @@ export async function createServerSupabase() {
       },
       setAll(cookiesToSet) {
         try {
-          for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, options);
+          for (const { name, value, options } of cookiesToSet) cookieStore.set(name, value, hardenCookie(options));
         } catch {
           // Called from a Server Component: cookies are read-only there. The proxy refreshes the session instead.
         }

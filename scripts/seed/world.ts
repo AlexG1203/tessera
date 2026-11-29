@@ -5,7 +5,8 @@
  * Dates are reference-week LOCAL (Europe/Bucharest) wall-clock strings; see ./dates.ts.
  */
 export type Category = "festival" | "concert" | "club" | "conference" | "sports" | "culture";
-export type OrgKey = "nocturne" | "halcyon" | "stage" | "carpathian" | "saltwave";
+import type { OrgKey } from "../../src/lib/demo/people";
+export type { OrgKey };
 
 export interface TierSeed { name: string; faceCents: number; sold: number; quantity: number; description?: string }
 export interface EventSeed {
@@ -234,13 +235,4 @@ export const PERFORMER_KINDS: Record<string, { kind: "artist" | "speaker" | "tea
   "Coral Static": { kind: "artist", tags: ["dance"] }, "Brasov Running Club": { kind: "team", tags: ["running"] }, Zorile: { kind: "artist", tags: ["world"] },
 };
 
-export interface PersonSeed { key: string; email: string; name: string; org?: OrgKey; orgRole?: "owner" | "manager" | "viewer"; staffEvent?: string; staffRole?: "scanner" | "lead"; admin?: boolean }
-export const PEOPLE: PersonSeed[] = [
-  { key: "maya", email: "maya@demo.tessera.test", name: "Maya Rusu" },
-  { key: "luca", email: "luca@demo.tessera.test", name: "Luca Popa" },
-  { key: "dani", email: "dani@nocturne.demo.test", name: "Dani Marin", org: "nocturne", orgRole: "owner" },
-  { key: "sara", email: "sara@nocturne.demo.test", name: "Sara Ionescu", org: "nocturne", orgRole: "manager" },
-  { key: "mihai", email: "mihai@nocturne.demo.test", name: "Mihai Stoica", org: "nocturne", orgRole: "viewer" },
-  { key: "tudor", email: "tudor@nocturne.demo.test", name: "Tudor Vasile", staffEvent: "nocturne", staffRole: "lead" },
-  { key: "ioana", email: "ioana@eps.demo.test", name: "Ioana Pop", admin: true },
-];
+export { PEOPLE, type PersonSeed } from "../../src/lib/demo/people";

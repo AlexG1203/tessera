@@ -1,0 +1,33 @@
+import { defineConfig, devices } from "@playwright/test";
+
+/**
+ * End-to-end tests run against a PRODUCTION build (`next build` + `next start`), the same code path as deployment,
+ * with mock payments, rules-mode Ask and the demo flags the scenarios rely on (blueprint section 12).
+ * One worker, no retries: a flaky proof is a bug, not noise.
+ */
+const PORT = 3200;
+export default defineConfig({
+  testDir: "./tests/e2e",
+  fullyParallel: false,
+  workers: 1,
+  retries: 0,
+  timeout: 60_000,
+  expect: { timeout: 10_000 },
+  reporter: [["list"]],
+  use: { baseURL: `http://localhost:${PORT}`, trace: "retain-on-failure", screenshot: "only-on-failure" },
+  projects: [
+    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 } } },
+    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 390, height: 844 } }, testMatch: /.*\.mobile\.spec\.ts/ },
+  ],
+  webServer: {
+    command: `npx next start -p ${PORT}`,
+    url: `http://localhost:${PORT}`,
+    reuseExistingServer: false,
+    timeout: 120_000,
+    env: {
+      NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
+      ALLOWED_ORIGINS: `http://localhost:${PORT}`,
+      LOGIN_RATE_LIMIT_PER_MINUTE: "1000", // the suite signs in far more than 10 times a minute from one IP
+    },
+  },
+});
