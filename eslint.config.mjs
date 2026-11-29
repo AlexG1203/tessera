@@ -19,6 +19,11 @@ const eslintConfig = defineConfig([
     files: ["src/components/**/*.{ts,tsx}", "src/features/**/*.{ts,tsx}"],
     rules: { "no-restricted-imports": ["error", { patterns: SERVER_ONLY }] },
   },
+  {
+    // Tests read untyped rows straight from Postgres; `any` there is deliberate. Production code keeps the strict rule.
+    files: ["tests/**/*.ts", "scripts/**/*.ts"],
+    rules: { "@typescript-eslint/no-explicit-any": "off" },
+  },
   globalIgnores([".next/**", "out/**", "build/**", "next-env.d.ts", "node_modules/**"]),
 ]);
 

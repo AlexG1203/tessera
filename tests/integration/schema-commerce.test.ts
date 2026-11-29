@@ -252,7 +252,7 @@ describe("tickets, entry rule, audit log", () => {
       await c.query("insert into app_settings values ('environment','demo') on conflict (key) do update set value=excluded.value");
       await c.query("select audit(null,'x','t',null)");
       await c.query("select set_config('app.allow_audit_reset','on', true)");
-      expect((await c.query("delete from audit_log")).rowCount).toBe(1); // allowed in demo with the flag
+      expect((await c.query("delete from audit_log")).rowCount).toBeGreaterThanOrEqual(1); // allowed in demo with the flag (other suites may have committed audit rows)
       await c.query("select audit(null,'y','t',null)"); // a row must exist: a row-level trigger never fires on a DELETE that matches nothing
       await c.query("update app_settings set value='production' where key='environment'");
       expect((await expectError(c, "delete from audit_log")).message).toMatch(/append-only/); // flag ignored in production
