@@ -12,11 +12,13 @@ const PUBLIC_API_ALLOWLIST: Record<string, string> = {
   app_env: "pure read; used by RLS expressions",
   app_now: "pure read; used by column defaults",
   fee_cents: "pure arithmetic",
+  tier_held: "read-only counter used by RLS-visible helpers and availability",
   short_name: "pure string function",
   is_org_member: "RLS helper (reads membership of auth.uid())",
   is_event_org_member: "RLS helper",
   is_event_staff: "RLS helper",
   is_plan_member: "RLS helper",
+  _is_trusted_writer: "called by guard triggers in the caller role; compares current_user to a fixed list",
   get_availability: "read-only public availability (returns public columns only)",
   search_events: "read-only public search",
 };

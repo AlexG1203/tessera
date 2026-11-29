@@ -37,6 +37,9 @@ export class Fixtures {
     }
   }
 
+  /** Register users created outside world() so cleanup() also removes their holds and orders. */
+  adopt(userIds: string[]) { this.users.push(...userIds); }
+
   /** Remove everything this instance created (children first). */
   async cleanup() {
     if (this.users.length === 0 && this.orgs.length === 0) return;
