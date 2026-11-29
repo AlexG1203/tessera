@@ -21,7 +21,8 @@
     "test": "npm run test:unit && npm run test:int",
     "seed": "tsx --env-file=.env.local scripts/seed/index.ts",
     "seed:reset": "tsx --env-file=.env.local scripts/seed/index.ts --reset",
-    "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test --project=desktop"
+    "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test --project=desktop",
+    "seed:assert": "tsx --env-file=.env.local scripts/seed/assert-cli.ts"
   },
   "dependencies": {
     "@date-fns/tz": "^1.5.0",

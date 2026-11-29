@@ -1,6 +1,7 @@
 import type { Client } from "pg";
 import { randomBytes } from "node:crypto";
-import { at, minusDays } from "./dates";
+import { at } from "./dates";
+import { salesEndFor, salesStartFor } from "./schedule";
 import { EVENTS, ORGS, PEOPLE, PERFORMER_KINDS, type EventSeed, type OrgKey } from "./world";
 
 /**
@@ -84,8 +85,8 @@ export async function seedCatalog(ctx: SeedContext): Promise<SeededWorld> {
     const start = at(e.start, shift);
     const end = at(e.end, shift);
     const doors = e.doors ? at(e.doors, shift) : null;
-    const salesStart = at(minusDays(e.start.slice(0, 10) + " 00:00", e.salesStartDaysBefore), shift);
-    const salesEnd = new Date(start.getTime() - 3600_000); // one hour before the start (satisfies R-30)
+    const salesStart = salesStartFor(e, shift); // published events: 8 weeks before the reference Monday
+    const salesEnd = salesEndFor(e, shift); // one hour before the start (R-30)
     const venueId = venueIds[e.venue.shared ? e.venue.name : `${e.key}:${e.venue.name}`];
     const ev = await c.query(
       `insert into events (organization_id, venue_id, slug, title, summary, description, category, tags, starts_at, ends_at, doors_at,
@@ -93,7 +94,7 @@ export async function seedCatalog(ctx: SeedContext): Promise<SeededWorld> {
        values ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20, $12)
        returning id`,
       [world.orgs[e.org], venueId, e.slug, e.title, e.summary, e.description, e.category, e.tags, start, end, doors, salesStart, salesEnd,
-       e.status, e.capacity, e.ageMin, e.maxPerOrder, e.refundPolicy, JSON.stringify(e.faq), e.featured],
+       'published', e.capacity, e.ageMin, e.maxPerOrder, e.refundPolicy, JSON.stringify(e.faq), e.featured],
     );
     const eventId = ev.rows[0].id as string;
     const tiers: Record<string, string> = {};

@@ -1,12 +1,15 @@
 import { Client } from "pg";
 import { seedCatalog, type SeededWorld } from "./catalog";
 import { computeShiftWeeks } from "./dates";
+import { seedHistory } from "./history";
+import { finishHistory } from "./finish";
+import { report, runAssertions } from "./assertions";
 
 /**
  * `npm run seed`: build the demo world on an EMPTY database. Refuses anything that is not a demo/local database.
  * (`npm run seed:reset` wipes first via demo_reset().) Never runs in production, never against a remote host unless allowed.
  */
-export interface SeedOptions { reset?: boolean; now?: Date; quiet?: boolean }
+export interface SeedOptions { reset?: boolean; now?: Date; quiet?: boolean; history?: boolean }
 
 export async function runSeed(opts: SeedOptions = {}): Promise<SeededWorld> {
   const appEnv = process.env.APP_ENV ?? "local";
@@ -21,8 +24,14 @@ export async function runSeed(opts: SeedOptions = {}): Promise<SeededWorld> {
   const client = new Client({ connectionString: url });
   await client.connect();
   try {
-    const env = (await client.query("select public.app_env() as e")).rows[0].e as string;
-    if (env === "production") throw new Error("Refusing to seed: the database says it is a production environment");
+    // The database decides what it is. An explicit row means a deliberately prepared demo/local database; with NO row,
+    // app_env() answers production and we refuse (safe default). The seed marks a local/demo database ONLY when APP_ENV says so.
+    const declared = (await client.query("select value from app_settings where key = 'environment'")).rows[0]?.value as string | undefined;
+    if (declared === "production") throw new Error("Refusing to seed: the database says it is a production environment");
+    if (!declared) {
+      if (appEnv !== "local" && appEnv !== "demo") throw new Error("Refusing to seed: the database has no environment marker and APP_ENV is not local/demo");
+      await client.query("insert into app_settings (key, value) values ('environment', $1) on conflict (key) do update set value = excluded.value", [appEnv]);
+    }
 
     if (opts.reset) {
       log("resetting: demo_reset()");
@@ -36,8 +45,20 @@ export async function runSeed(opts: SeedOptions = {}): Promise<SeededWorld> {
     log(`calendar shift: ${shift} week(s)`);
     await client.query("begin");
     try {
-      const world = await seedCatalog({ client, shiftWeeks: shift, password: process.env.SEED_DEMO_PASSWORD ?? "Demo!2026", log });
+      const password = process.env.SEED_DEMO_PASSWORD ?? "Demo!2026";
+      const world = await seedCatalog({ client, shiftWeeks: shift, password, log });
       await client.query("commit");
+      if (opts.history !== false) {
+        const now = opts.now ?? new Date();
+        const history = await seedHistory({ client, world, now, shiftWeeks: shift, password, log });
+        await finishHistory({ client, world, now, shiftWeeks: shift, refunds: history.refunds, log });
+        if (opts.now) await client.query("select set_config('app.now_override', $1, false)", [opts.now.toISOString()]);
+        const results = await runAssertions(client, { shiftWeeks: shift });
+        if (opts.now) await client.query("select set_config('app.now_override', '', false)");
+        if (!opts.quiet) console.log(report(results));
+        const failed = results.filter((r) => !r.ok);
+        if (failed.length) throw new Error(`${failed.length} seed assertion(s) failed: ${failed.map((f) => f.id).join(", ")}`);
+      }
       return world;
     } catch (e) {
       await client.query("rollback");
