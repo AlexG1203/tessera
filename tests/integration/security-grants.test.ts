@@ -17,7 +17,7 @@ const PUBLIC_API_ALLOWLIST: Record<string, string> = {
   is_event_org_member: "RLS helper",
   is_event_staff: "RLS helper",
   is_plan_member: "RLS helper",
-  get_availability: "read-only public availability",
+  get_availability: "read-only public availability (returns public columns only)",
   search_events: "read-only public search",
 };
 

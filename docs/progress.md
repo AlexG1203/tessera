@@ -27,3 +27,6 @@ Format: `YYYY-MM-DD HH:MM | task | note`. Times are local (Europe/Bucharest).
 - 2026-11-29 | migrations 0001 (helpers), 0002 (identity), 0003 (catalog) applied from zero on real Postgres.
 - 2026-11-29 | `tests/integration/schema.test.ts` (15) + `security-grants.test.ts` (4) = 19 tests pass. fee_cents SQL == TS for all 100,001 prices 0..100000.
 - **Finding C-1** (see docs/plan/00-final-decisions.md §6): function privileges. Fixed with `lock_function_privileges()`; mutation-verified.
+- 2026-11-29 | migrations 0004-0006 (inventory/crew, commerce, tickets/entry/audit): 37 constraint tests, every rule verified by violating it. Test bug found+fixed: a row-level trigger never fires on a DELETE that matches zero rows.
+- 2026-11-29 | migration 0007: reserve_inventory / release_hold / expire_hold(s) / get_availability. **T1 PASSES** (50 concurrent on 10 seats -> exactly 10). Mutation check: removing the tier row lock makes T1 fail 3/3 runs, so the test really detects overselling.
+- Bug found by tests: `app_error` raised "RAISE option cannot be null" whenever the optional detail was NULL. Fixed.

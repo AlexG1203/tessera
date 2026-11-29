@@ -48,7 +48,12 @@ returns void
 language plpgsql
 as $$
 begin
-  raise exception '%', p_code using errcode = p_sqlstate, detail = p_detail;
+  -- RAISE refuses a NULL option value, so the detail is only attached when there is one.
+  if p_detail is null then
+    raise exception '%', p_code using errcode = p_sqlstate;
+  else
+    raise exception '%', p_code using errcode = p_sqlstate, detail = p_detail;
+  end if;
 end
 $$;
 
