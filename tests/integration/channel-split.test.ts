@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { Client } from "pg";
 import { closePool, q } from "../helpers/db";
-import { Fixtures, payEvent, rpc, startOrder, idemKey } from "../helpers/commerce";
+import { Fixtures, payEvent, rpc, idemKey } from "../helpers/commerce";
 
 /** Should-have S4: the channel split adds up to the event's real sales, counts only paid orders, and only members can read it. */
 const fx = new Fixtures();

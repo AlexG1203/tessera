@@ -32,7 +32,7 @@ test.describe("every page, three widths", () => {
   test("public pages", async ({ page }) => {
     for (const [w, h] of WIDTHS) {
       await page.setViewportSize({ width: w, height: h });
-      for (const path of ["/", "/explore", "/ask", "/ask?q=jazz+in+Constanta", "/ask?q=zzzz+qqqq", "/login", "/register", "/events/nocturne-warehouse-07", "/events/does-not-exist"]) {
+      for (const path of ["/", "/explore", "/ask", "/ask?q=jazz+in+Constanta", "/ask?q=zzzz+qqqq", "/login", "/register", "/events/nocturne-warehouse-07", "/events/does-not-exist", "/o/nocturne-collective"]) {
         await page.goto(path);
         await inspect(page, `${path} at ${w}px`);
       }
@@ -61,7 +61,7 @@ test.describe("every page, three widths", () => {
     await login(page, "dani@nocturne.demo.test");
     for (const [w, h] of WIDTHS) {
       await page.setViewportSize({ width: w, height: h });
-      for (const path of ["/studio", "/studio/events"]) {
+      for (const path of ["/studio", "/studio/events", "/studio/analytics"]) {
         await page.goto(path);
         await inspect(page, `${path} at ${w}px`);
       }

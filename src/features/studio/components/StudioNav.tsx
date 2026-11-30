@@ -12,7 +12,7 @@ const ROLE = { owner: "Owner", manager: "Manager", viewer: "Viewer" } as const;
  * Left navigation. Only what is built is shown (Overview, Events); the selected organization lives in `?org=` so a link or a
  * reload keeps it, and every link carries it forward. A person in several organizations gets a switcher.
  */
-export function StudioNav({ orgs }: { orgs: Org[] }) {
+export function StudioNav({ orgs, showAnalytics = false }: { orgs: Org[]; showAnalytics?: boolean }) {
   const path = usePathname();
   const sp = useSearchParams();
   const router = useRouter();
@@ -23,6 +23,7 @@ export function StudioNav({ orgs }: { orgs: Org[] }) {
   const items = [
     { href: "/studio", label: "Overview", active: path === "/studio" },
     { href: "/studio/events", label: "Events", active: path.startsWith("/studio/events") },
+    ...(showAnalytics ? [{ href: "/studio/analytics", label: "Analytics", active: path === "/studio/analytics" }] : []),
   ];
 
   return (
@@ -31,7 +32,7 @@ export function StudioNav({ orgs }: { orgs: Org[] }) {
         {orgs.length > 1 ? (
           <div className="min-w-0 flex-1">
             <label htmlFor={selectId} className="sr-only">Organization</label>
-            <select id={selectId} value={current.id} onChange={(e) => router.push(`${path === "/studio" || path.startsWith("/studio/events") ? "/studio" : path}?org=${e.target.value}`)}
+            <select id={selectId} value={current.id} onChange={(e) => router.push(`${path === "/studio/analytics" ? path : "/studio"}?org=${e.target.value}`)}
               className="min-h-9 w-full rounded-sm border border-studio-border bg-white px-2 text-sm">
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>

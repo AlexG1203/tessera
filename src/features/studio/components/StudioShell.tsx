@@ -11,7 +11,7 @@ import { StudioNav } from "./StudioNav";
  * The frame around every Studio page: sidebar, organization switcher, role chip, sign out. It confirms the visitor is signed
  * in and belongs to at least one organization; WHICH organization a page shows is decided by that page from `?org=`.
  */
-export async function StudioShell({ children }: { children: React.ReactNode }) {
+export async function StudioShell({ children, showAnalytics = false }: { children: React.ReactNode; showAnalytics?: boolean }) {
   const user = await getSessionUser();
   if (!user) redirect("/login?next=%2Fstudio");
   const orgs = await listUserOrgs(user.id);
@@ -35,7 +35,7 @@ export async function StudioShell({ children }: { children: React.ReactNode }) {
       </header>
       <div className="flex flex-1 flex-col lg:flex-row">
         <Suspense fallback={<div className="h-14 border-b border-studio-border bg-studio-panel lg:h-auto lg:w-60 lg:border-b-0 lg:border-r" aria-hidden />}>
-          <StudioNav orgs={orgs} />
+          <StudioNav orgs={orgs} showAnalytics={showAnalytics} />
         </Suspense>
         <main id="studio-main" className="min-w-0 flex-1 px-4 py-6 lg:px-8">{children}</main>
       </div>
