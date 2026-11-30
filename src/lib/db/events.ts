@@ -34,14 +34,14 @@ export interface EventPage {
   pageCount: number;
 }
 
-interface SearchRow {
+export interface SearchRow {
   event_id: string; slug: string; title: string; summary: string | null; category: string; tags: string[]; cover_url: string | null;
   starts_at: string; ends_at: string; city: string; venue_name: string; organizer_name: string; age_min: number | null;
   from_all_in_cents: number | null; purchasable_tiers: number; sold_out: boolean; last7d_sold: number; matched_tags: number;
   cheapest_tier_name: string | null; cheapest_tier_left: number | null; total_count: number | string;
 }
 
-const toDTO = (r: SearchRow): EventCardDTO => ({
+export const toCard = (r: SearchRow): EventCardDTO => ({
   id: r.event_id, slug: r.slug, title: r.title, summary: r.summary, category: r.category, tags: r.tags ?? [], coverUrl: r.cover_url,
   startsAt: r.starts_at, endsAt: r.ends_at, city: r.city, venueName: r.venue_name, organizerName: r.organizer_name, ageMin: r.age_min,
   fromAllInCents: r.from_all_in_cents, purchasableTiers: r.purchasable_tiers, soldOut: r.sold_out, last7dSold: r.last7d_sold,
@@ -81,7 +81,7 @@ export async function searchEvents(args: SearchArgs = {}): Promise<EventPage> {
   if (error) throw fromPgError(error);
   const rows = (data ?? []) as SearchRow[];
   const total = rows.length ? Number(rows[0]!.total_count) : 0;
-  return { items: rows.map(toDTO), total, page, pageCount: Math.max(1, Math.ceil(total / limit)) };
+  return { items: rows.map(toCard), total, page, pageCount: Math.max(1, Math.ceil(total / limit)) };
 }
 
 /** Facets for the filter panel: what actually exists in the published catalog (cities, tags), most common first. */

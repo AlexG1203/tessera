@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { Suspense } from "react";
@@ -129,7 +130,8 @@ async function EventBody({ params, searchParams }: PageProps<"/events/[slug]">) 
           ) : null}
 
           <p className="mt-10 text-sm text-text-secondary">
-            Organised by <span className="font-medium text-ink">{e.organizer.name}</span>
+            Organised by{" "}
+            {getEnv().FEATURE_ORG_PAGE ? <Link href={`/o/${e.organizer.slug}`} className="font-medium text-ink underline underline-offset-4">{e.organizer.name}</Link> : <span className="font-medium text-ink">{e.organizer.name}</span>}
           </p>
         </article>
 

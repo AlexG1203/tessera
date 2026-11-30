@@ -17,13 +17,13 @@ export async function proxy(request: NextRequest) {
   // A slug that cannot be a slug never reaches the page. With Cache Components a request-time notFound() runs after the
   // response has started (status stays 200), so the cheap, database-free half of the check lives here and returns a real 404.
   // A well-formed slug that matches no event still renders the not-found page with `noindex` (documented limit).
-  const eventPath = /^\/events\/([^/]+)(\/|$)/.exec(pathname);
+  const eventPath = /^\/(?:events|o)\/([^/]+)(\/|$)/.exec(pathname);
   if (eventPath) {
     let slug = eventPath[1]!;
     try { slug = decodeURIComponent(slug); } catch { slug = ""; }
     if (!SLUG.test(slug) || slug.length > 120) {
       const url = request.nextUrl.clone();
-      url.pathname = "/_unknown-event";
+      url.pathname = "/_unknown-page";
       url.search = "";
       const rewritten = NextResponse.rewrite(url);
       for (const c of response().cookies.getAll()) rewritten.cookies.set(c); // keep a refreshed session
