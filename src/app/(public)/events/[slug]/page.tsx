@@ -136,6 +136,7 @@ async function EventBody({ params, searchParams }: PageProps<"/events/[slug]">) 
         <aside id="tickets" aria-label="Buy tickets" className="scroll-mt-4 lg:sticky lg:top-6 lg:self-start">
           <TicketPicker
             slug={e.slug}
+            eventId={e.id}
             tiers={e.tiers}
             saleState={e.saleState}
             initialTier={tierParam}

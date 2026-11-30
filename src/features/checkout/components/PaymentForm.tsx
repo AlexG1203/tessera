@@ -9,6 +9,7 @@ import { cardProblem, groupCard, normalizeCard, TEST_CARDS } from "@/lib/payment
 /** What this form must do BEFORE it can take the card. */
 export type Prepare =
   | { kind: "create_order"; holdId: string }                         // checkout: the order does not exist yet
+  | { kind: "seat_order"; planId: string; seatId: string }           // a Crew Plan seat: one order per seat, created by the seat endpoint
   | { kind: "existing"; orderId: string; paymentId: string }          // the order page: pay the open attempt
   | { kind: "new_attempt"; orderId: string; attemptNo: number };      // after a failure: another attempt on the same order
 
@@ -95,6 +96,11 @@ export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted }: {
           return fail(r);
         }
         if (!r.body?.order || !r.body.payment) return fail(r);
+        orderId = r.body.order.id;
+        paymentId = r.body.payment.id;
+      } else if (prepare.kind === "seat_order") {
+        const r = await call(`/api/plans/${prepare.planId}/seats/${prepare.seatId}/orders`, {}, stableKey(`seat:${prepare.seatId}`, memory.current));
+        if (!r.ok || !r.body?.order || !r.body.payment) return fail(r);
         orderId = r.body.order.id;
         paymentId = r.body.payment.id;
       } else if (prepare.kind === "new_attempt") {

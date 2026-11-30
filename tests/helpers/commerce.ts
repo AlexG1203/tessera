@@ -45,23 +45,35 @@ export class Fixtures {
     if (this.users.length === 0 && this.orgs.length === 0) return;
     const u = this.users, o = this.orgs;
     const ev = "select id from events where organization_id = any($1)";
-    await q("update crew_seats set order_id = null where plan_id in (select id from crew_plans where event_id in (" + ev + "))", [o]);
-    await q("delete from check_ins where event_id in (" + ev + ")", [o]);
-    await q("delete from tickets where event_id in (" + ev + ")", [o]);
-    await q("delete from refunds where order_id in (select id from orders where event_id in (" + ev + "))", [o]);
-    await q("delete from payments where order_id in (select id from orders where event_id in (" + ev + "))", [o]);
-    await q("delete from order_items where order_id in (select id from orders where event_id in (" + ev + "))", [o]);
-    await q("delete from orders where event_id in (" + ev + ")", [o]);
-    await q("delete from crew_seats where plan_id in (select id from crew_plans where event_id in (" + ev + "))", [o]);
-    await q("delete from crew_plans where event_id in (" + ev + ")", [o]);
-    await q("delete from inventory_hold_items where hold_id in (select id from inventory_holds where user_id = any($1))", [u]);
-    await q("delete from inventory_holds where user_id = any($1)", [u]);
-    await q("delete from webhook_events where event_id like 'test-%'");
-    await q("delete from ticket_types where event_id in (" + ev + ")", [o]);
-    await q("delete from events where organization_id = any($1)", [o]);
-    await q("delete from venues where organization_id = any($1)", [o]);
-    await q("delete from organizations where id = any($1)", [o]);
-    await q("delete from auth.users where id = any($1)", [u]);
+    // ONE transaction: plans and holds reference each other through DEFERRED foreign keys (checked at COMMIT), so they can only be
+    // removed together. Separate autocommit statements would each fail the check.
+    const c = await pool.connect();
+    try {
+      await c.query("begin");
+      await c.query("update crew_seats set order_id = null where plan_id in (select id from crew_plans where event_id in (" + ev + "))", [o]);
+      await c.query("delete from check_ins where event_id in (" + ev + ")", [o]);
+      await c.query("delete from tickets where event_id in (" + ev + ")", [o]);
+      await c.query("delete from refunds where order_id in (select id from orders where event_id in (" + ev + "))", [o]);
+      await c.query("delete from payments where order_id in (select id from orders where event_id in (" + ev + "))", [o]);
+      await c.query("delete from order_items where order_id in (select id from orders where event_id in (" + ev + "))", [o]);
+      await c.query("delete from orders where event_id in (" + ev + ")", [o]);
+      await c.query("delete from crew_seats where plan_id in (select id from crew_plans where event_id in (" + ev + "))", [o]);
+      await c.query("delete from crew_plans where event_id in (" + ev + ")", [o]);
+      await c.query("delete from inventory_hold_items where hold_id in (select id from inventory_holds where user_id = any($1) or event_id in (" + ev.replace("$1", "$2") + "))", [u, o]);
+      await c.query("delete from inventory_holds where user_id = any($1) or event_id in (" + ev.replace("$1", "$2") + ")", [u, o]);
+      await c.query("delete from webhook_events where event_id like 'test-%'");
+      await c.query("delete from ticket_types where event_id in (" + ev + ")", [o]);
+      await c.query("delete from events where organization_id = any($1)", [o]);
+      await c.query("delete from venues where organization_id = any($1)", [o]);
+      await c.query("delete from organizations where id = any($1)", [o]);
+      await c.query("delete from auth.users where id = any($1)", [u]);
+      await c.query("commit");
+    } catch (e) {
+      await c.query("rollback").catch(() => undefined);
+      throw e;
+    } finally {
+      c.release();
+    }
   }
 }
 

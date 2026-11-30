@@ -32,6 +32,8 @@ export default defineConfig({
       // The demo events are dated days ahead, so the door's real entry window is closed. This flag skips ONLY the time window
       // (never the ticket checks) and the door shows a visible "Demo: entry window check disabled" chip; env.ts forbids it in production.
       DEMO_DOOR_ALWAYS_OPEN: "true",
+      // Crew Plans hold seats for 25 seconds here, so a test can watch a plan expire. The checkout hold is unaffected; env.ts forbids this in production.
+      DEMO_HOLD_SECONDS: "25",
     },
   },
 });

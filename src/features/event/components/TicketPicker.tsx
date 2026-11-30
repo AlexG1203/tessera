@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Money } from "@/components/shared/Money";
 import { Button } from "@/components/ui/button";
+import { CrewPlanDialog } from "./CrewPlanDialog";
 import { formatDay, formatTime } from "@/lib/domain/dates";
 import type { TierDTO } from "@/lib/db/event-detail";
 import { cn } from "@/lib/utils";
@@ -26,8 +27,9 @@ function tierNote(t: TierDTO): string {
  * (?tier=...&qty=...) with replaceState, so signing in and coming back restores it. The server decides everything that
  * matters (price, availability, limits); this component only asks and reports what the server answered.
  */
-export function TicketPicker({ slug, tiers, saleState, initialTier, initialQty, holdMinutes }: {
+export function TicketPicker({ slug, eventId, tiers, saleState, initialTier, initialQty, holdMinutes }: {
   slug: string;
+  eventId: string;
   holdMinutes: number;
   tiers: TierDTO[];
   saleState: "on_sale" | "sold_out" | "off_sale" | "ended" | "cancelled";
@@ -205,6 +207,7 @@ export function TicketPicker({ slug, tiers, saleState, initialTier, initialQty, 
       <Button className="mt-4 w-full" onClick={getTickets} disabled={busy} aria-busy={busy}>
         {busy ? "Holding your tickets…" : "Get tickets"}
       </Button>
+      <CrewPlanDialog eventId={eventId} tierId={tier.id} tierName={tier.name} max={Math.min(tier.perOrderMax, tier.available)} />
       <p ref={live} tabIndex={-1} role="status" className={cn("mt-3 text-sm outline-none", message ? "font-medium text-danger" : "sr-only")}>
         {message ?? ""}
       </p>
