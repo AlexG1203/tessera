@@ -1,6 +1,7 @@
 import type { Client } from "pg";
 import { randomBytes } from "node:crypto";
 import { at } from "./dates";
+import { venueCoords } from "./geo";
 import { salesEndFor, salesStartFor } from "./schedule";
 import { EVENTS, ORGS, PEOPLE, PERFORMER_KINDS, type EventSeed, type OrgKey } from "./world";
 
@@ -71,12 +72,15 @@ export async function seedCatalog(ctx: SeedContext): Promise<SeededWorld> {
 
   // ---- venues: one record per event, except the shared Cluj Cultural Hall (organization null, so any organizer can pick it)
   const venueIds: Record<string, string> = {};
+  const perCity: Record<string, number> = {};
   for (const e of EVENTS) {
     const key = e.venue.shared ? e.venue.name : `${e.key}:${e.venue.name}`;
     if (venueIds[key]) continue;
+    const geo = venueCoords(e.city, perCity[e.city] ?? 0);
+    perCity[e.city] = (perCity[e.city] ?? 0) + 1;
     venueIds[key] = (await c.query(
-      "insert into venues (organization_id, name, city, country, address, capacity) values ($1,$2,$3,'RO',$4,$5) returning id",
-      [e.venue.shared ? null : world.orgs[e.org], e.venue.name, e.city, `${e.venue.name}, ${e.city}`, e.venue.capacity],
+      "insert into venues (organization_id, name, city, country, address, capacity, lat, lng) values ($1,$2,$3,'RO',$4,$5,$6,$7) returning id",
+      [e.venue.shared ? null : world.orgs[e.org], e.venue.name, e.city, `${e.venue.name}, ${e.city}`, e.venue.capacity, geo?.lat ?? null, geo?.lng ?? null],
     )).rows[0].id;
   }
 

@@ -3,6 +3,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { FilterPanel } from "@/features/discovery/components/FilterPanel";
 import { ResultsGrid, ResultsSkeleton } from "@/features/discovery/components/ResultsGrid";
+import { getEnv } from "@/lib/config/env";
 import { listFacets } from "@/lib/db/events";
 
 export const metadata: Metadata = { title: "Explore events", description: "Browse festivals, concerts, club nights, conferences, sports and culture." };
@@ -22,7 +23,7 @@ async function ExploreBody({ searchParams }: { searchParams: PageProps<"/explore
         <div className="hidden lg:block"><Suspense fallback={null}><FilterPanel facets={facets} nowIso={now.toISOString()} /></Suspense></div>
       </aside>
       <Suspense fallback={<ResultsSkeleton />}>
-        <ResultsGrid searchParams={sp} now={now} />
+        <ResultsGrid searchParams={sp} now={now} mapEnabled={getEnv().FEATURE_MAP} />
       </Suspense>
     </div>
   );

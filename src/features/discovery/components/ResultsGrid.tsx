@@ -2,16 +2,33 @@ import Link from "next/link";
 import { EventCard } from "@/components/shared/EventCard";
 import { searchEvents } from "@/lib/db/events";
 import { filtersToSearchParams, parseFilters, type EventFilters } from "@/lib/schemas/events-query";
-import { formatRange } from "@/lib/domain/dates";
+import { formatEventWhen, formatRange } from "@/lib/domain/dates";
+import { formatEuro } from "@/lib/domain/pricing";
+import { getEventPoints } from "@/lib/db/event-points";
+import { MapView } from "./MapView";
 
 /** The result grid for the current filters. Streams in behind a skeleton; reads the live catalog, never a cached copy. */
-export async function ResultsGrid({ searchParams, now }: { searchParams: Record<string, string | string[] | undefined>; now: Date }) {
+export async function ResultsGrid({ searchParams, now, mapEnabled = false }: { searchParams: Record<string, string | string[] | undefined>; now: Date; mapEnabled?: boolean }) {
   const filters = parseFilters(searchParams);
   const { items, total, page, pageCount } = await searchEvents({ filters });
+  const showMap = mapEnabled && searchParams.view === "map";
+  const viewQs = showMap ? "view=map" : "";
+  const withView = (qs: string) => [qs, viewQs].filter(Boolean).join("&");
   const pageHref = (n: number) => {
-    const qs = filtersToSearchParams({ ...filters, page: n }).toString();
+    const qs = withView(filtersToSearchParams({ ...filters, page: n }).toString());
     return qs ? `/explore?${qs}` : "/explore";
   };
+  const viewHref = (view: "list" | "map") => {
+    const qs = [filtersToSearchParams({ ...filters, page: 1 }).toString(), view === "map" ? "view=map" : ""].filter(Boolean).join("&");
+    return qs ? `/explore?${qs}` : "/explore";
+  };
+  // the map shows exactly the events of THIS page of the list (the same ids), so list and map can never disagree
+  const points = showMap ? await getEventPoints(items.map((e) => e.id)) : [];
+  const byId = new Map(items.map((e) => [e.id, e]));
+  const mapEvents = points.flatMap((p) => {
+    const e = byId.get(p.eventId);
+    return e ? [{ id: e.id, slug: e.slug, title: e.title, when: formatEventWhen(e.startsAt, e.endsAt, now), price: e.fromAllInCents === null ? null : formatEuro(e.fromAllInCents), venue: p.venueName, city: p.city, lat: p.lat, lng: p.lng }] : [];
+  });
 
   return (
     <section aria-labelledby="results-heading">
@@ -21,9 +38,16 @@ export async function ResultsGrid({ searchParams, now }: { searchParams: Record<
         </h2>
         <ActiveSummary filters={filters} />
       </div>
+      {mapEnabled ? (
+        <nav aria-label="View" className="mt-3 flex gap-2 text-sm">
+          <Link href={viewHref("list")} aria-current={showMap ? undefined : "page"} className={`min-h-10 content-center rounded-sm border px-3 font-medium ${showMap ? "border-sand hover:bg-sand" : "border-ink bg-ink text-paper"}`}>List</Link>
+          <Link href={viewHref("map")} aria-current={showMap ? "page" : undefined} className={`min-h-10 content-center rounded-sm border px-3 font-medium ${showMap ? "border-ink bg-ink text-paper" : "border-sand hover:bg-sand"}`}>Map</Link>
+        </nav>
+      ) : null}
       {/* The count is announced to screen readers whenever the filters change */}
       <p className="sr-only" role="status" aria-live="polite">{total} {total === 1 ? "event" : "events"} found</p>
 
+      {showMap && mapEvents.length > 0 ? <div className="mt-6"><MapView events={mapEvents} /><p className="mt-2 text-sm text-text-secondary">{mapEvents.length} of {items.length} events on this page have a place on the map. The list below has all of them.</p></div> : null}
       {total === 0 ? (
         <EmptyResults filters={filters} />
       ) : (

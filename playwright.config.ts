@@ -41,6 +41,7 @@ export default defineConfig({
       FEATURE_PROMO: "true",
       FEATURE_REFERRAL: "true",
       FEATURE_ANALYTICS: "true",
+      FEATURE_MAP: "true",
       // Crew Plans hold seats for 25 seconds here, so a test can watch a plan expire. The checkout hold is unaffected; env.ts forbids this in production.
       DEMO_HOLD_SECONDS: "25",
       // lets the webhook route verify signatures in tests; payments still use the mock provider

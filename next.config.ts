@@ -3,6 +3,9 @@ import type { NextConfig } from "next";
 const isDev = process.env.NODE_ENV !== "production";
 
 /**
+ * NOTE: `FEATURE_MAP=true` adds the map tile host to img-src. `headers()` is fixed when the app is BUILT, so this one flag must be set for
+ * the build as well as for the server (every other FEATURE_* flag is read at run time).
+ *
  * Content Security Policy. Strict where it can be: nothing loads from anywhere but this site, no plugins, no framing, forms post only
  * to us. ONE deliberate loosening: `script-src` allows 'unsafe-inline'. A per-request nonce would be stricter, but Next can only add
  * a nonce to a DYNAMICALLY rendered page, and this app relies on Partial Prerendering (a static shell with streamed content) for its
@@ -13,7 +16,7 @@ const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://js.stripe.com`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
+  `img-src 'self' data: blob:${process.env.FEATURE_MAP === "true" ? " https://tile.openstreetmap.org" : ""}`,
   "font-src 'self'",
   "connect-src 'self' https://api.stripe.com",
   "frame-src https://js.stripe.com https://hooks.stripe.com",
