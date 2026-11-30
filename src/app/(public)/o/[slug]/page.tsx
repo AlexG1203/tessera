@@ -6,8 +6,19 @@ import { EventCard } from "@/components/shared/EventCard";
 import { getEnv } from "@/lib/config/env";
 import { loadOrgPage } from "@/lib/db/org-page";
 
-/** Public organizer page (should-have S2, behind FEATURE_ORG_PAGE): who runs the events, and what they have coming up. */
-export const metadata: Metadata = { title: "Organizer", robots: { index: true } };
+/**
+ * Public organizer page (should-have S2, behind FEATURE_ORG_PAGE): who runs the events, and what they have coming up.
+ * Only a real organizer page may be indexed. With the flag off, or for an organizer that does not exist, the not-found page is kept out of search. */
+export async function generateMetadata({ params }: PageProps<"/o/[slug]">): Promise<Metadata> {
+  // The head depends on the flag and on live data. Without this it would be prerendered at BUILD time with whatever the flag was then, and a server
+  // started with the flag on would keep serving a "not found" head over a real page.
+  await connection();
+  const hidden: Metadata = { title: "Organizer not found", robots: { index: false, follow: false } };
+  if (!getEnv().FEATURE_ORG_PAGE) return hidden;
+  const { slug } = await params;
+  const page = await loadOrgPage(slug);
+  return page ? { title: page.organization.name, description: page.organization.description ?? undefined } : hidden;
+}
 
 const initials = (name: string) => name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]!.toUpperCase()).join("");
 

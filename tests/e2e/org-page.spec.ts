@@ -30,6 +30,15 @@ test.describe("Organizer page (S2)", () => {
     }
   });
 
+  test("a real organizer page may be indexed; an unknown one is kept out of search", async ({ page }) => {
+    await page.goto("/o/nocturne-collective");
+    // indexing is the default, so a real organizer page carries NO robots tag at all; what matters is that nothing tells a crawler to stay away
+    await expect(page).toHaveTitle(/Nocturne Collective/);
+    await expect(page.locator('head meta[name="robots"][content*="noindex"]')).toHaveCount(0);
+    await page.goto("/o/nobody-here");
+    await expect(page.locator('head meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  });
+
   test("has no serious axe violations and does not scroll sideways on a phone", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await page.goto("/o/nocturne-collective");
