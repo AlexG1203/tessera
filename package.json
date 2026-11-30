@@ -23,7 +23,8 @@
     "seed:reset": "tsx --env-file=.env.local scripts/seed/index.ts --reset",
     "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test --project=desktop",
     "seed:assert": "tsx --env-file=.env.local scripts/seed/assert-cli.ts",
-    "demo:tokens": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/demo-tokens.ts"
+    "demo:tokens": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/demo-tokens.ts",
+    "jobs:tick": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/jobs-tick.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",
@@ -40,6 +41,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "server-only": "^0.0.1",
+    "stripe": "23.0.1",
     "tailwind-merge": "^3.7.1",
     "zod": "^4.6.7"
   },

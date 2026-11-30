@@ -15,6 +15,7 @@ export type Prepare =
 
 /** The parts of an API reply this form reads. Everything is optional: a failure body has no order, a success body no error. */
 interface ApiBody {
+  client?: { kind: "mock" | "stripe" };
   order?: { id: string };
   payment?: { id: string };
   error?: { code?: string; message?: string; fields?: Record<string, string>; details?: { detail?: string } };
@@ -87,6 +88,7 @@ export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted }: {
     try {
       let orderId: string;
       let paymentId: string;
+      let kindFromServer: "mock" | "stripe" | undefined;
 
       if (prepare.kind === "create_order") {
         const r = await call("/api/orders", { hold_id: prepare.holdId }, stableKey(`order:${prepare.holdId}`, memory.current));
@@ -98,20 +100,27 @@ export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted }: {
         if (!r.body?.order || !r.body.payment) return fail(r);
         orderId = r.body.order.id;
         paymentId = r.body.payment.id;
+        kindFromServer = r.body.client?.kind;
       } else if (prepare.kind === "seat_order") {
         const r = await call(`/api/plans/${prepare.planId}/seats/${prepare.seatId}/orders`, {}, stableKey(`seat:${prepare.seatId}`, memory.current));
         if (!r.ok || !r.body?.order || !r.body.payment) return fail(r);
         orderId = r.body.order.id;
         paymentId = r.body.payment.id;
+        kindFromServer = r.body.client?.kind;
       } else if (prepare.kind === "new_attempt") {
         const r = await call(`/api/orders/${prepare.orderId}/attempts`, {}, stableKey(`attempt:${prepare.orderId}:${prepare.attemptNo}`, memory.current));
         if (!r.ok || !r.body?.payment) return fail(r);
         orderId = prepare.orderId;
         paymentId = r.body.payment.id;
+        kindFromServer = r.body.client?.kind;
       } else {
         orderId = prepare.orderId;
         paymentId = prepare.paymentId;
       }
+
+      // The card form here is the TEST-card form of the mock provider. A Stripe payment needs Stripe.js, which this build does not
+      // ship, and posting to the mock endpoint would only fail confusingly, so say so plainly and do NOT start a payment.
+      if (kindFromServer === "stripe") { setMessage({ text: "Card payments through Stripe are not enabled in this build. Use the demo (mock) payments." }); return; }
 
       const begun = await call(`/api/orders/${orderId}/begin-payment`, { payment_id: paymentId });
       if (!begun.ok) return fail(begun); // the contract: if this fails, do NOT confirm

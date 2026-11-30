@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import { defineConfig, devices } from "@playwright/test";
 
 /**
@@ -6,6 +7,9 @@ import { defineConfig, devices } from "@playwright/test";
  * One worker, no retries: a flaky proof is a bug, not noise.
  */
 const PORT = 3200;
+// A webhook secret for THIS run only, shared by the server and the specs through the environment. It is random each run, belongs to no
+// real account, and is never written to a file.
+process.env.E2E_STRIPE_WEBHOOK_SECRET ??= `whsec_${randomBytes(24).toString("hex")}`;
 export default defineConfig({
   testDir: "./tests/e2e",
   globalSetup: "./tests/e2e/global-setup.ts",
@@ -34,6 +38,8 @@ export default defineConfig({
       DEMO_DOOR_ALWAYS_OPEN: "true",
       // Crew Plans hold seats for 25 seconds here, so a test can watch a plan expire. The checkout hold is unaffected; env.ts forbids this in production.
       DEMO_HOLD_SECONDS: "25",
+      // lets the webhook route verify signatures in tests; payments still use the mock provider
+      STRIPE_WEBHOOK_SECRET: process.env.E2E_STRIPE_WEBHOOK_SECRET!,
     },
   },
 });

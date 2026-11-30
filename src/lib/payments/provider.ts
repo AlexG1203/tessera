@@ -1,5 +1,6 @@
 import "server-only";
 import { getEnv } from "@/lib/config/env";
+import { createStripeProvider } from "./stripe";
 
 /**
  * What the checkout needs from a payment provider. The mock and Stripe both satisfy it, so the routes never know which
@@ -28,6 +29,8 @@ export interface PaymentProvider {
   clientActionFor(payment: { id: string; provider_ref: string }): Promise<ClientAction>;
   /** Best effort: stop an old attempt so it cannot succeed later. */
   cancelPayment(providerRef: string): Promise<void>;
+  /** Return money for a payment. Never throws: a failure is a result, so one bad refund cannot stop the rest of a batch. */
+  refund(input: { paymentRef: string; amountCents: number; idempotencyKey: string }): Promise<{ ok: true; providerRef: string; pending: boolean } | { ok: false; error: string }>;
 }
 
 class MockProvider implements PaymentProvider {
@@ -42,6 +45,10 @@ class MockProvider implements PaymentProvider {
   async cancelPayment() {
     /* nothing to cancel: the mock only acts when asked */
   }
+  async refund(input: { paymentRef: string; amountCents: number; idempotencyKey: string }) {
+    // deterministic from the idempotency key, like a real provider: asking twice returns the same refund
+    return { ok: true as const, providerRef: `mock_re_${input.idempotencyKey.replace(/[^A-Za-z0-9]/g, "").slice(0, 40)}`, pending: false };
+  }
 }
 
 let cached: PaymentProvider | undefined;
@@ -55,5 +62,7 @@ export function getPaymentProvider(): PaymentProvider {
     cached = new MockProvider();
     return cached;
   }
-  throw new Error("PAYMENT_PROVIDER=stripe is not implemented yet: install the stripe package and add the adapter.");
+  // env.ts has already refused stripe mode without all three keys
+  cached = createStripeProvider(env.STRIPE_SECRET_KEY!, env.NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY!);
+  return cached;
 }
