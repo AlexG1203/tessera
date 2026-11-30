@@ -30,7 +30,7 @@ Side story: Maya buys one Concrete Sunrise ticket (€16.00) without a plan.
 ## 3. The door (Tudor)
 
 1. Run `npm run demo:tokens` in a terminal to get fresh signed codes (a code lives 60 seconds).
-2. Sign in as `tudor@nocturne.demo.test`. The Door opens on Nocturne with **0 / 1,200 inside** and a chip saying the entry window check is disabled for the demo.
+2. Sign in as `tudor@nocturne.demo.test`. The Door opens on Nocturne with **0 / 1,200 inside** and a chip saying the entry window check is disabled for the demo. **Scan with the camera** points the phone at a guest's Living Ticket (it admits each ticket once, however long it is held up); the paste field below it takes the codes from `npm run demo:tokens`, which is the easiest way to show every result on a laptop with no phone.
 3. Paste Maya's code, **Check ticket**: green **Valid**, Maya R., General Admission. **Next**: 1 inside.
 4. Paste it again: red **Already entered**, with the time and gate of the first scan.
 5. Paste an old code: **Code expired, ask the guest to refresh**.

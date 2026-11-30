@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
+import { CameraScanner } from "./CameraScanner";
 
 type Result = "entered" | "duplicate" | "invalid" | "refunded" | "wrong_event";
 interface Payload {
@@ -33,7 +34,7 @@ const ICON = { ok: "M5 12.5l4.5 4.5L19 7.5", bad: "M7 7l10 10M17 7L7 17", warn: 
 const TONE = { ok: "bg-success text-on-primary", bad: "bg-danger text-on-primary", warn: "bg-warning text-on-primary" } as const;
 
 /**
- * The door (plan 31), online only. A scan (pasted token here; the camera is a later add) goes to the server, which verifies it
+ * The door (plan 31), online only. A scan (the camera, or a pasted token) goes to the server, which verifies it
  * and decides from the current state of the ticket. The result fills the screen. Valid clears itself after 2.5 s; everything else
  * waits for a tap so a rejection is never missed in a queue.
  */
@@ -68,6 +69,16 @@ export function DoorConsole({ eventId, eventTitle, role, initial, demoOpen }: { 
     } catch { setOffline(true); setMessage(null); return null; } finally { window.clearTimeout(t); }
   }
   const [message, setMessage] = useState<string | null>(null);
+
+  /** What the camera calls with a code it read: exactly the check the paste form makes. Stable across renders so the camera is not restarted. */
+  const gateRef = useRef(gate);
+  useEffect(() => { gateRef.current = gate; }, [gate]);
+  const onCameraToken = useCallback(async (t: string) => {
+    setBusy(true);
+    const p = await post("/api/checkin", { event_id: eventId, token: t, gate: gateRef.current });
+    setBusy(false);
+    if (p) show(p);
+  }, [eventId, show]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -116,14 +127,17 @@ export function DoorConsole({ eventId, eventTitle, role, initial, demoOpen }: { 
 
       <main className="flex-1 p-4">
         {tab === "scan" ? (
-          <form onSubmit={submit} className="space-y-3">
-            <p className="text-sm text-text-secondary">Paste the code from the guest&apos;s ticket.</p>
+          <>
+          <CameraScanner onToken={onCameraToken} resultOpen={result !== null} disabled={offline || busy} />
+          <form onSubmit={submit} className="mt-6 space-y-3">
+            <p className="text-sm text-text-secondary">Or paste the code from the guest&apos;s ticket.</p>
             <label htmlFor="tok" className="text-sm font-medium">Ticket code</label>
             <textarea id="tok" ref={input} rows={4} value={token} onChange={(e) => setToken(e.target.value)} spellCheck={false} autoComplete="off" autoCapitalize="off"
               className="w-full rounded-sm border border-ink bg-white p-3 font-mono text-xs" />
             {message ? <p role="alert" className="text-sm font-medium text-danger">{message}</p> : null}
             <button type="submit" disabled={busy || !token.trim() || offline} className="min-h-14 w-full rounded-sm bg-terracotta text-lg font-semibold text-on-primary disabled:opacity-50">{busy ? "Checking…" : "Check ticket"}</button>
           </form>
+          </>
         ) : <Lookup eventId={eventId} gate={gate} onResult={show} />}
       </main>
 

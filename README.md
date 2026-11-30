@@ -4,7 +4,7 @@ A prototype of a next-generation ticketing platform with three faces on one code
 
 - **Tessera** – the attendee app: discover (Explore and **Ask**, plain-language search), buy with a hold and a countdown, **Crew Plans** (buy together, pay your own seat), and the **Living Ticket** (a signed QR that refreshes every 45 s).
 - **Tessera Studio** – the organizer: overview, a 7-step event wizard with autosave, a publish checklist, attendees and CSV export, roles (owner, manager, viewer).
-- **Tessera Door** – entry staff: paste or scan a ticket code, a full-screen result (valid, already entered, expired, refunded, wrong event), lookup and audited manual entry.
+- **Tessera Door** – entry staff: scan a ticket with the camera or paste its code, a full-screen result (valid, already entered, expired, refunded, wrong event), lookup and audited manual entry.
 
 Everything in the demo world is fictional. Nothing charges a real card.
 
@@ -87,7 +87,7 @@ Honest list of what this prototype does not do or cannot prove:
 - **Optional features that touch the outside world.** The map loads tiles from `tile.openstreetmap.org` (a demo is within their usage policy; a real launch needs its own tile provider). Cancelling an event queues real refunds: with the mock provider they complete instantly, but they have never been sent through the real Stripe API.
 - **Promo codes** apply to single-buyer checkout only, not to Crew Plan seats. A use is counted when the payment succeeds, so an abandoned checkout never burns one.
 - **Analytics** has no visitor step because page views are not tracked, and leaves Crew Plans out of the funnel (one shared hold is not one checkout).
-- **Camera scanning** at the Door is not built; the paste field and manual lookup are. The scanner would feed the same check.
+- **Camera scanning** at the Door works and is tested with a real signed ticket QR played as a fake camera feed, but it has **not been tried on a real phone in a queue**: focus, glare, a cracked screen and low light are untested. It needs https (or localhost) and the camera permission; without them the Door says so and the paste field and lookup still work. It reads with the browser's `BarcodeDetector` when there is one and with jsQR otherwise.
 - **Soft 404**: a well-formed but unknown event slug renders the not-found page with status 200 (a Cache Components behaviour: the page streams before the lookup finishes) and is marked `noindex`. Malformed slugs get a real 404 from the proxy.
 - **Calendar**: the demo queries ("this weekend") assume the seeded calendar, which is anchored to **29 Nov – 5 Dec 2026**; `seed:reset` shifts it by whole weeks if you run it later.
 - **Node 20.12**: dependency versions are pinned (vitest 3.2.7, supabase-js 2.105.0, ssr 0.10.0, qrcode-generator 2.0.4) because newer ones need Node 22.
