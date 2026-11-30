@@ -336,7 +336,7 @@ function TierEditor({ eventId, tiers, setTiers, disabled, setError }: { eventId:
     <fieldset className="space-y-3">
       <legend className="text-sm font-medium">Ticket types</legend>
       {tiers.length === 0 ? <p className="text-sm text-text-secondary">No ticket types yet.</p> : (
-        <div className="overflow-x-auto">
+        <div tabIndex={0} role="region" aria-label="Ticket types, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis overflow-x-auto">
           <table className="w-full text-left text-sm">
             <thead className="text-xs text-text-secondary"><tr><th scope="col" className="py-1 pr-2">Name</th><th scope="col" className="px-2">Price</th><th scope="col" className="px-2">Quantity</th><th scope="col" className="px-2">Sold</th><th scope="col" /></tr></thead>
             <tbody className="divide-y divide-studio-border">

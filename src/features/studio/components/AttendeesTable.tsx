@@ -103,7 +103,7 @@ export function AttendeesTable({ eventId, canExport }: { eventId: string; canExp
       {loading && rows.length === 0 ? <div className="mt-3 h-40 animate-pulse rounded-md bg-studio-border" aria-hidden /> : rows.length === 0 ? (
         <p className="mt-3 rounded-md border border-studio-border bg-studio-panel p-4 text-sm">{q || status ? "No attendees match that." : "No attendees yet."}</p>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-md border border-studio-border bg-studio-panel">
+        <div tabIndex={0} role="region" aria-label="Attendees, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis mt-3 overflow-x-auto rounded-md border border-studio-border bg-studio-panel">
           <table className="w-full text-left text-sm">
             <thead className="border-b border-studio-border text-xs text-text-secondary">
               <tr>{["Ticket", "Attendee", "Buyer email", "Type", "Ticket status", "Order", "Ordered", "Checked in"].map((h) => <th key={h} scope="col" className="whitespace-nowrap px-3 py-2">{h}</th>)}</tr>

@@ -74,7 +74,7 @@ async function OverviewBody({ searchParams }: { searchParams: PageProps<"/studio
         <section aria-labelledby="recent-h" className="min-w-0 rounded-md border border-studio-border bg-studio-panel">
           <h2 id="recent-h" className="px-4 pt-4 text-base font-semibold">Recent orders</h2>
           {recent.length === 0 ? <p className="p-4 text-sm text-text-secondary">No orders yet.</p> : (
-            <div className="overflow-x-auto">
+            <div tabIndex={0} role="region" aria-label="Recent orders, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis overflow-x-auto">
               <table className="mt-2 w-full text-left text-sm">
                 <thead className="text-xs text-text-secondary"><tr><th scope="col" className="px-4 py-2">Order</th><th scope="col" className="px-2 py-2">Buyer</th><th scope="col" className="px-2 py-2">Event</th><th scope="col" className="px-2 py-2 text-right">Total</th><th scope="col" className="px-4 py-2">Status</th></tr></thead>
                 <tbody className="divide-y divide-studio-border">

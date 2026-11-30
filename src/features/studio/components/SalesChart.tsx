@@ -34,7 +34,7 @@ export function SalesChart({ weeks }: { weeks: WeekBucket[] }) {
           ))}
         </div>
       </div>
-      <div className="mt-3 overflow-x-auto">
+      <div tabIndex={0} role="region" aria-label="Sales chart, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis mt-3 overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[420px] w-full" role="img" aria-label={`Weekly ${metric} for the last eight weeks. A table with the same numbers follows.`}>
           {[0.5, 1].map((f) => <line key={f} x1={padL} x2={W - padL} y1={padT + (H - padT - padB) * (1 - f)} y2={padT + (H - padT - padB) * (1 - f)} stroke="#e3e5e8" strokeDasharray="3 4" />)}
           {weeks.map((w, i) => {

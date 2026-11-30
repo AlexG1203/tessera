@@ -43,6 +43,11 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
       </div>
       <footer className="border-t border-sand px-4 py-6 text-center text-xs text-text-secondary">
         Tessera — a prototype by EPS · Fictional events and data
+        {isProduction ? null : (
+          <p className="mt-1">
+            Demo status: payments {process.env.PAYMENT_PROVIDER === "stripe" ? "Stripe test mode" : "simulated (no card is charged)"} · Ask {process.env.ASK_MODE === "model" ? "with the language model" : "in rules mode"}
+          </p>
+        )}
       </footer>
     </>
   );

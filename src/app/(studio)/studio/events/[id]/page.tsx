@@ -62,7 +62,7 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
           </dl>
         ) : null}
         {tab === "tickets" ? (
-          <div className="overflow-x-auto rounded-md border border-studio-border bg-studio-panel">
+          <div tabIndex={0} role="region" aria-label="Ticket types, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis overflow-x-auto rounded-md border border-studio-border bg-studio-panel">
             <table className="w-full text-left text-sm">
               <thead className="border-b border-studio-border text-xs text-text-secondary"><tr>{["Type", "Price", "Quantity", "Sold", "Held", "Available", "On sale"].map((h) => <th key={h} scope="col" className="px-3 py-2">{h}</th>)}</tr></thead>
               <tbody className="divide-y divide-studio-border">
