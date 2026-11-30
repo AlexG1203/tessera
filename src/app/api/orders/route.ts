@@ -24,7 +24,7 @@ export const POST = handler({
       p_idem: key,
       p_hold: body.hold_id,
       p_provider: getEnv().PAYMENT_PROVIDER,
-      p_promo: null,
+      p_promo: getEnv().FEATURE_PROMO ? (body.promo ?? null) : null,
       p_source: body.source ?? null,
     });
     if (error) throw fromPgError(error);

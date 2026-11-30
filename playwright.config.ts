@@ -6,7 +6,7 @@ import { defineConfig, devices } from "@playwright/test";
  * with mock payments, rules-mode Ask and the demo flags the scenarios rely on (blueprint section 12).
  * One worker, no retries: a flaky proof is a bug, not noise.
  */
-const PORT = 3200;
+const PORT = Number(process.env.E2E_PORT) || 3200; // overridable, so a server left over from an interrupted run never blocks a new one
 // A webhook secret for THIS run only, shared by the server and the specs through the environment. It is random each run, belongs to no
 // real account, and is never written to a file.
 process.env.E2E_STRIPE_WEBHOOK_SECRET ??= `whsec_${randomBytes(24).toString("hex")}`;
@@ -38,6 +38,7 @@ export default defineConfig({
       DEMO_DOOR_ALWAYS_OPEN: "true",
       FEATURE_DUPLICATE: "true",
       FEATURE_ORG_PAGE: "true",
+      FEATURE_PROMO: "true",
       // Crew Plans hold seats for 25 seconds here, so a test can watch a plan expire. The checkout hold is unaffected; env.ts forbids this in production.
       DEMO_HOLD_SECONDS: "25",
       // lets the webhook route verify signatures in tests; payments still use the mock provider

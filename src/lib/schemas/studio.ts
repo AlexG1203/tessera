@@ -64,3 +64,15 @@ export const performerSetSchema = z.strictObject({
 
 export const publishSchema = z.strictObject({ version: z.number().int().min(1) });
 export const activeSchema = z.strictObject({ active: z.boolean() });
+
+/** A promo code (should-have S1). `used_count` is never accepted: only a successful payment moves it. */
+export const promoCodeSchema = z.strictObject({
+  code: trimmed(30).min(3, "Use at least 3 characters.").regex(/^[A-Za-z0-9_-]+$/, "Use letters, numbers, dashes and underscores."),
+  kind: z.enum(["percent", "amount"]),
+  value: z.number().int().min(1, "Enter a discount."),
+  max_uses: z.number().int().min(1).max(1_000_000).nullable().optional(),
+  valid_from: nullableIso.optional(),
+  valid_to: nullableIso.optional(),
+}).refine((p) => p.kind !== "percent" || p.value <= 100, { path: ["value"], message: "A percentage cannot be more than 100." })
+  .refine((p) => !p.valid_from || !p.valid_to || Date.parse(p.valid_from) < Date.parse(p.valid_to), { path: ["valid_to"], message: "The end must be after the start." });
+export const promoActiveSchema = z.strictObject({ active: z.boolean() });

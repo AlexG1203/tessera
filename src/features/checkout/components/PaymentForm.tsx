@@ -54,6 +54,11 @@ const SAYS: Record<string, string> = {
   payment_in_progress: "A payment is already in progress. Give it a moment.",
   already_paid: "This order is already paid.",
   order_not_pending: "This order can no longer be paid.",
+  promo_unknown: "We do not know that code for this event.",
+  promo_inactive: "That code is not active.",
+  promo_not_started: "That code is not valid yet.",
+  promo_expired: "That code has expired.",
+  promo_limit_reached: "That code has been fully used. Remove it to pay the full price.",
 };
 
 /**
@@ -62,13 +67,15 @@ const SAYS: Record<string, string> = {
  * a typo must not lock the tickets. The result is never decided here: the form hands over to the order page, which
  * shows what the server says happened.
  */
-export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted }: {
+export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted, promo }: {
   prepare: Prepare;
   totalCents: number;
   /** where "choose your tickets again" goes */
   expiredHref: string;
   /** called with the order id once the payment has been handed to the provider */
   onSubmitted: (orderId: string) => void;
+  /** a promo code the buyer applied (should-have S1); the server prices it again when the order is created */
+  promo?: string;
 }) {
   const [card, setCard] = useState("");
   const [fieldError, setFieldError] = useState<string | undefined>();
@@ -91,7 +98,7 @@ export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted }: {
       let kindFromServer: "mock" | "stripe" | undefined;
 
       if (prepare.kind === "create_order") {
-        const r = await call("/api/orders", { hold_id: prepare.holdId }, stableKey(`order:${prepare.holdId}`, memory.current));
+        const r = await call("/api/orders", promo ? { hold_id: prepare.holdId, promo } : { hold_id: prepare.holdId }, stableKey(`order:${prepare.holdId}${promo ? `:${promo.toLowerCase()}` : ""}`, memory.current));
         if (!r.ok) {
           // the hold already became an order (refresh mid checkout): carry on with that order
           if (r.body?.error?.code === "order_exists_for_hold" && r.body.error.details?.detail) { onSubmitted(String(r.body.error.details.detail)); return; }

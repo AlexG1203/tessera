@@ -86,10 +86,10 @@ export const rpc = async <T = Record<string, any>>(c: Db, fn: string, ...args: u
 export const idemKey = () => `idem-${uid()}-0000`;
 
 /** Hold + order + payment attempt for one buyer. Returns ids. */
-export async function startOrder(c: Db, w: World, userIdx = 0, qty = 1, provider: "mock" | "stripe" = "mock") {
+export async function startOrder(c: Db, w: World, userIdx = 0, qty = 1, provider: "mock" | "stripe" = "mock", promo: string | null = null) {
   const user = w.users[userIdx]!;
   const hold = await rpc<any>(c, "reserve_inventory", user, w.tier, qty, 600);
-  const order = await rpc<any>(c, "create_order", user, idemKey(), hold.hold_id, provider, null, null);
+  const order = await rpc<any>(c, "create_order", user, idemKey(), hold.hold_id, provider, promo, null);
   return { user, hold, order, orderId: order.order.id as string, paymentId: order.payment.id as string };
 }
 

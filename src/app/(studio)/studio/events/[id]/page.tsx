@@ -8,16 +8,20 @@ import { StatusBadge } from "@/components/shared/StatusBadge";
 import { AttendeesTable } from "@/features/studio/components/AttendeesTable";
 import { DuplicateButton } from "@/features/studio/components/DuplicateButton";
 import { EventWizard } from "@/features/studio/components/EventWizard";
+import { PromoPanel, type PromoRow } from "@/features/studio/components/PromoPanel";
 import { TierToggle } from "@/features/studio/components/TierToggle";
 import { formatEventWhen } from "@/lib/domain/dates";
 import { getEnv } from "@/lib/config/env";
 import { getStudioContext, requireEventAccess } from "@/lib/studio/context";
 import { loadEditor } from "@/lib/studio/event-editor";
+import { createAdminSupabase } from "@/lib/supabase/admin";
 import { uuidParam } from "@/lib/schemas/holds";
 import { cn } from "@/lib/utils";
 
 export const metadata: Metadata = { title: "Event", robots: { index: false } };
-const TABS = [["overview", "Overview"], ["tickets", "Tickets"], ["attendees", "Attendees"], ["settings", "Settings"]] as const;
+const BASE_TABS: ReadonlyArray<readonly [string, string]> = [["overview", "Overview"], ["tickets", "Tickets"], ["attendees", "Attendees"], ["settings", "Settings"]];
+// "Promo codes" exists only while FEATURE_PROMO is on (should-have S1)
+const withPromo = (tabs: ReadonlyArray<readonly [string, string]>) => [...tabs.slice(0, 3), ["promo", "Promo codes"] as const, ...tabs.slice(3)];
 
 async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) {
   await connection();
@@ -36,7 +40,11 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
   // A draft is edited in the wizard; a published event has tabs.
   if (event.status === "draft") return <EventWizard event={event} canWrite={ctx.canWrite} orgQs={orgQs} initialStep={Number(sp.step) || 1} />;
 
+  const TABS = getEnv().FEATURE_PROMO ? withPromo(BASE_TABS) : BASE_TABS;
   const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as string) : "overview";
+  const promoCodes: PromoRow[] = tab === "promo"
+    ? (((await createAdminSupabase().from("promo_codes").select("id, code, kind, value, max_uses, used_count, valid_from, valid_to, is_active").eq("event_id", event.id).order("created_at")).data ?? []) as PromoRow[])
+    : [];
   const sold = event.tiers.reduce((n, t) => n + t.quantity_sold, 0);
   const active = event.tiers.filter((t) => t.is_active).reduce((n, t) => n + t.quantity_total, 0);
   return (
@@ -86,6 +94,7 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
             </table>
           </div>
         ) : null}
+        {tab === "promo" ? <PromoPanel eventId={event.id} codes={promoCodes} canWrite={ctx.canWrite} /> : null}
         {tab === "attendees" ? <AttendeesTable eventId={event.id} canExport={ctx.canExport} /> : null}
         {tab === "settings" ? (
           <div className="max-w-xl rounded-md border border-studio-border bg-studio-panel p-4 text-sm">

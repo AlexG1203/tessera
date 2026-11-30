@@ -53,6 +53,11 @@ const MESSAGES: Record<string, string> = {
   payment_provider_unavailable: "We could not reach the payment service. Try again.",
   use_plan_checkout: "This belongs to a Crew Plan. Pay from the plan page.",
   seat_not_payable: "This seat cannot be paid for right now.",
+  promo_unknown: "We do not know that code for this event.",
+  promo_inactive: "That code is not active.",
+  promo_not_started: "That code is not valid yet.",
+  promo_expired: "That code has expired.",
+  promo_limit_reached: "That code has been fully used.",
   internal_error: "Something went wrong on our side. Try again.",
   unavailable: "The service is busy. Try again in a moment.",
 };

@@ -7,6 +7,7 @@ import { Money } from "@/components/shared/Money";
 import { CheckoutClient } from "@/features/checkout/components/CheckoutClient";
 import { SeatCheckoutClient } from "@/features/checkout/components/SeatCheckoutClient";
 import { getSessionUser } from "@/lib/auth/session";
+import { getEnv } from "@/lib/config/env";
 import { getCheckout } from "@/lib/db/checkout";
 import { getSeatCheckout } from "@/lib/db/seat-checkout";
 import { formatEventWhen } from "@/lib/domain/dates";
@@ -84,7 +85,7 @@ async function CheckoutBody({ params, searchParams }: PageProps<"/events/[slug]/
         <h1 id="pay-h" className="text-3xl">Checkout</h1>
         <p className="mt-2 text-text-secondary">One step left. Your tickets are held while you pay.</p>
         <div className="mt-6">
-          <CheckoutClient holdId={c.holdId} slug={c.event.slug} expiresAt={c.expiresAt} serverNow={c.serverNow} totalCents={c.totalCents} />
+          <CheckoutClient holdId={c.holdId} slug={c.event.slug} expiresAt={c.expiresAt} serverNow={c.serverNow} totalCents={c.totalCents} promoEnabled={getEnv().FEATURE_PROMO} />
         </div>
       </section>
       <Summary title={c.event.title} when={formatEventWhen(c.event.startsAt, c.event.endsAt, now)} where={`${c.event.venueName}, ${c.event.city}`}

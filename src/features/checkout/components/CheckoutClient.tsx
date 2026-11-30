@@ -5,11 +5,13 @@ import { useCallback, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Countdown } from "./Countdown";
 import { PaymentForm } from "./PaymentForm";
+import { PromoBox, type AppliedPromo } from "./PromoBox";
 
 /** The interactive half of checkout: the countdown, the card form, and "change selection" (which gives the tickets back). */
-export function CheckoutClient({ holdId, slug, expiresAt, serverNow, totalCents }: {
-  holdId: string; slug: string; expiresAt: string; serverNow: string; totalCents: number;
+export function CheckoutClient({ holdId, slug, expiresAt, serverNow, totalCents, promoEnabled = false }: {
+  holdId: string; slug: string; expiresAt: string; serverNow: string; totalCents: number; promoEnabled?: boolean;
 }) {
+  const [promo, setPromo] = useState<AppliedPromo | null>(null);
   const router = useRouter();
   const [ended, setEnded] = useState(false);
   const [leaving, setLeaving] = useState(false);
@@ -41,9 +43,11 @@ export function CheckoutClient({ holdId, slug, expiresAt, serverNow, totalCents 
           <a href={`/events/${slug}`} className="mt-3 inline-flex min-h-11 items-center font-medium underline underline-offset-4">Choose your tickets again</a>
         </div>
       ) : null}
+      {promoEnabled ? <PromoBox holdId={holdId} applied={promo} onApplied={setPromo} /> : null}
       <PaymentForm
         prepare={{ kind: "create_order", holdId }}
-        totalCents={totalCents}
+        promo={promo?.code}
+        totalCents={promo ? promo.totalCents : totalCents}
         expiredHref={`/events/${slug}`}
         onSubmitted={(orderId) => router.push(`/account/orders/${orderId}`)}
       />
