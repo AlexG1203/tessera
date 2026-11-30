@@ -76,3 +76,6 @@ export const promoCodeSchema = z.strictObject({
 }).refine((p) => p.kind !== "percent" || p.value <= 100, { path: ["value"], message: "A percentage cannot be more than 100." })
   .refine((p) => !p.valid_from || !p.valid_to || Date.parse(p.valid_from) < Date.parse(p.valid_to), { path: ["valid_to"], message: "The end must be after the start." });
 export const promoActiveSchema = z.strictObject({ active: z.boolean() });
+
+/** Cancelling an event (should-have S5). `confirm: true` is a literal so a forgotten field or a stray click in a script cannot cancel anything. */
+export const cancelEventSchema = z.strictObject({ version: z.number().int().min(1), confirm: z.literal(true) });

@@ -16,6 +16,7 @@ import { getStudioContext, requireEventAccess } from "@/lib/studio/context";
 import { getChannelSplit } from "@/lib/studio/channels";
 import { loadEditor } from "@/lib/studio/event-editor";
 import { createAdminSupabase } from "@/lib/supabase/admin";
+import { CancelSection } from "./CancelSection";
 import { uuidParam } from "@/lib/schemas/holds";
 import { cn } from "@/lib/utils";
 
@@ -62,7 +63,7 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
           <Link href={`/events/${event.slug}`} className="min-h-10 content-center rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">View event</Link>
         </div>
       </div>
-      <nav aria-label="Event sections" className="mt-4 flex gap-1 border-b border-studio-border">
+      <nav aria-label="Event sections" className="mt-4 flex gap-1 overflow-x-auto border-b border-studio-border [&>a]:shrink-0">
         {TABS.map(([k, label]) => (
           <Link key={k} href={`/studio/events/${event.id}?org=${ctx.org.id}&tab=${k}`} aria-current={tab === k ? "page" : undefined}
             className={cn("-mb-px min-h-10 content-center border-b-2 px-3 text-sm font-medium", tab === k ? "border-ink" : "border-transparent text-text-secondary hover:text-ink")}>{label}</Link>
@@ -114,9 +115,16 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
         {tab === "promo" ? <PromoPanel eventId={event.id} codes={promoCodes} canWrite={ctx.canWrite} /> : null}
         {tab === "attendees" ? <AttendeesTable eventId={event.id} canExport={ctx.canExport} /> : null}
         {tab === "settings" ? (
+          <div className="space-y-4">
           <div className="max-w-xl rounded-md border border-studio-border bg-studio-panel p-4 text-sm">
-            <p>This event is live. Its web address, venue and the price of any ticket that has been ordered are locked.</p>
-            <p className="mt-2 text-text-secondary">Editing a published event is not part of this prototype. To change details before sales, edit the event while it is a draft.</p>
+            {event.status === "cancelled" ? <p>This event was cancelled. It is no longer on sale and its tickets no longer work.</p> : (
+              <>
+                <p>This event is live. Its web address, venue and the price of any ticket that has been ordered are locked.</p>
+                <p className="mt-2 text-text-secondary">Editing a published event is not part of this prototype. To change details before sales, edit the event while it is a draft.</p>
+              </>
+            )}
+          </div>
+          {getEnv().FEATURE_CANCEL_EVENT ? <CancelSection userId={ctx.userId} eventId={event.id} title={event.title} status={event.status} canWrite={ctx.canWrite} /> : null}
           </div>
         ) : null}
       </div>

@@ -69,7 +69,15 @@ test.describe("every page, three widths", () => {
     await page.goto("/studio/events");
     await page.getByRole("link", { name: /Nocturne: Warehouse 07/ }).first().click();
     await expect(page).toHaveURL(/\/studio\/events\/[0-9a-f-]{36}/);
-    await inspect(page, "studio event editor");
+    // every tab of a live event (the flag-gated ones too), at every width: the tab bar itself once ran off a phone when a fifth tab arrived
+    const base = page.url().split("?")[0]!;
+    for (const [w, h] of WIDTHS) {
+      await page.setViewportSize({ width: w, height: h });
+      for (const tab of ["overview", "tickets", "attendees", "promo", "settings"]) {
+        await page.goto(`${base}?tab=${tab}`);
+        await inspect(page, `studio event ${tab} at ${w}px`);
+      }
+    }
   });
 
   test("door page", async ({ page }) => {

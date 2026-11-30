@@ -13,7 +13,7 @@ import { PaymentForm } from "./PaymentForm";
 
 export interface OrderView {
   order: { id: string; status: string; subtotal_cents: number; fee_cents: number; total_cents: number; paid_at: string | null };
-  event: { slug: string; title: string; starts_at: string; ends_at: string };
+  event: { slug: string; title: string; starts_at: string; ends_at: string; status?: string };
   items: Array<{ tier: string; quantity: number; unit_price_cents: number; unit_fee_cents: number }>;
   payment: { id: string; status: string; attempt_no: number; failure_code: string | null } | null;
   tickets: Array<{ id: string; code: string; status: string; tier: string; seq: number }>;
@@ -25,10 +25,10 @@ export interface OrderView {
 
 export type UiState =
   | "awaiting_payment" | "confirming" | "payment_failed" | "paid" | "late_confirmed"
-  | "refund_in_progress" | "refunded" | "partially_refunded" | "expired" | "abandoned";
+  | "refund_in_progress" | "refunded" | "partially_refunded" | "expired" | "abandoned" | "event_cancelled";
 
 /** States that can still change by themselves: only these are polled. */
-const LIVE: UiState[] = ["confirming", "refund_in_progress"];
+const LIVE: UiState[] = ["confirming", "refund_in_progress", "event_cancelled"];
 /** "refund_in_progress" is polled slowly: a refund takes a while and needs no spinner. */
 const settled = (s: UiState) => !LIVE.includes(s);
 
@@ -44,7 +44,12 @@ const COPY: Record<UiState, { title: string; body: string }> = {
   partially_refunded: { title: "Partly refunded", body: "Some of your tickets were refunded; the rest are still valid." },
   expired: { title: "This checkout expired", body: "The tickets went back on sale. Nothing was charged." },
   abandoned: { title: "This checkout was cancelled", body: "The tickets were given back. Nothing was charged." },
+  event_cancelled: { title: "This event was cancelled", body: "The organizer cancelled the event. Your tickets no longer work, and we are refunding you in full." },
 };
+
+/** A refund for a cancelled event reads differently from a refund for a missed payment window, even after the refund has finished. */
+const copyFor = (state: UiState, eventStatus?: string) =>
+  state === "refunded" && eventStatus === "cancelled" ? { title: "Refunded: the event was cancelled", body: "The organizer cancelled the event. Your payment has been returned in full." } : COPY[state];
 
 function CheckDraw() {
   // the check draws in once (250 ms); `motion-reduce` shows it fully drawn without animating
@@ -91,7 +96,7 @@ export function OrderStatus({ initial }: { initial: OrderView }) {
     return () => { window.clearTimeout(id); document.removeEventListener("visibilitychange", onVisible); };
   }, [state, refresh]);
 
-  const copy = COPY[state];
+  const copy = copyFor(state, view.event.status);
   const good = state === "paid" || state === "late_confirmed";
   const eventHref = `/events/${view.event.slug}`;
   const failure = view.payment?.failure_code ? (FAILURE_COPY[view.payment.failure_code] ?? "The payment did not go through.") : null;
@@ -162,13 +167,13 @@ export function OrderStatus({ initial }: { initial: OrderView }) {
           </div>
         ) : null}
 
-        {state === "refund_in_progress" || state === "refunded" ? (
+        {state === "refund_in_progress" || state === "refunded" || state === "event_cancelled" ? (
           <p className="mt-6 text-sm text-text-secondary">
             {view.refund ? <>Refund of <Money cents={view.refund.amount_cents} />: {view.refund.status === "succeeded" ? "sent" : "on its way"}.</> : null}
           </p>
         ) : null}
 
-        {state === "expired" || state === "abandoned" || state === "refunded" || state === "refund_in_progress" ? (
+        {(state === "expired" || state === "abandoned" || state === "refunded" || state === "refund_in_progress") && view.event.status !== "cancelled" ? (
           <Link href={eventHref} className="mt-6 inline-flex min-h-11 items-center rounded-sm border border-ink px-4 font-medium hover:bg-sand">
             Choose tickets again
           </Link>
