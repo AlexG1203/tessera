@@ -1,0 +1,102 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { connection } from "next/server";
+import { Suspense } from "react";
+import { Money } from "@/components/shared/Money";
+import { StatusBadge } from "@/components/shared/StatusBadge";
+import { AttendeesTable } from "@/features/studio/components/AttendeesTable";
+import { EventWizard } from "@/features/studio/components/EventWizard";
+import { TierToggle } from "@/features/studio/components/TierToggle";
+import { formatEventWhen } from "@/lib/domain/dates";
+import { getStudioContext, requireEventAccess } from "@/lib/studio/context";
+import { loadEditor } from "@/lib/studio/event-editor";
+import { uuidParam } from "@/lib/schemas/holds";
+import { cn } from "@/lib/utils";
+
+export const metadata: Metadata = { title: "Event", robots: { index: false } };
+const TABS = [["overview", "Overview"], ["tickets", "Tickets"], ["attendees", "Attendees"], ["settings", "Settings"]] as const;
+
+async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) {
+  await connection();
+  const [{ id }, sp] = await Promise.all([params, searchParams]);
+  const parsed = uuidParam.safeParse(id);
+  if (!parsed.success) notFound();
+  const here = `/studio/events/${id}`;
+  // The organization is the EVENT's organization, and membership in it is what grants access: a foreign event is a 404.
+  const probe = await getStudioContext(undefined, here);
+  const access = await requireEventAccess(probe.userId, parsed.data);
+  const ctx = await getStudioContext(access.orgId, here);
+  const event = await loadEditor(parsed.data);
+  if (!event) notFound();
+  const orgQs = `?org=${ctx.org.id}`;
+
+  // A draft is edited in the wizard; a published event has tabs.
+  if (event.status === "draft") return <EventWizard event={event} canWrite={ctx.canWrite} orgQs={orgQs} />;
+
+  const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as string) : "overview";
+  const sold = event.tiers.reduce((n, t) => n + t.quantity_sold, 0);
+  const active = event.tiers.filter((t) => t.is_active).reduce((n, t) => n + t.quantity_total, 0);
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="mb-1"><StatusBadge status={event.status} /></p>
+          <h1 className="text-2xl">{event.title}</h1>
+          {event.starts_at && event.ends_at ? <p className="text-sm text-text-secondary">{formatEventWhen(event.starts_at, event.ends_at)}</p> : null}
+        </div>
+        <Link href={`/events/${event.slug}`} className="min-h-10 content-center rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">View event</Link>
+      </div>
+      <nav aria-label="Event sections" className="mt-4 flex gap-1 border-b border-studio-border">
+        {TABS.map(([k, label]) => (
+          <Link key={k} href={`/studio/events/${event.id}?org=${ctx.org.id}&tab=${k}`} aria-current={tab === k ? "page" : undefined}
+            className={cn("-mb-px min-h-10 content-center border-b-2 px-3 text-sm font-medium", tab === k ? "border-ink" : "border-transparent text-text-secondary hover:text-ink")}>{label}</Link>
+        ))}
+      </nav>
+      <div className="mt-4">
+        {tab === "overview" ? (
+          <dl className="grid gap-3 sm:grid-cols-3">
+            <div className="rounded-md border border-studio-border bg-studio-panel p-4"><dt className="text-sm text-text-secondary">Sold</dt><dd className="tabular text-2xl font-semibold">{sold.toLocaleString("en")} of {active.toLocaleString("en")}</dd></div>
+            <div className="rounded-md border border-studio-border bg-studio-panel p-4"><dt className="text-sm text-text-secondary">Capacity</dt><dd className="tabular text-2xl font-semibold">{event.capacity?.toLocaleString("en") ?? "Not set"}</dd></div>
+            <div className="rounded-md border border-studio-border bg-studio-panel p-4"><dt className="text-sm text-text-secondary">Public page</dt><dd className="mt-1"><Link className="font-medium underline underline-offset-4" href={`/events/${event.slug}`}>/events/{event.slug}</Link></dd></div>
+          </dl>
+        ) : null}
+        {tab === "tickets" ? (
+          <div className="overflow-x-auto rounded-md border border-studio-border bg-studio-panel">
+            <table className="w-full text-left text-sm">
+              <thead className="border-b border-studio-border text-xs text-text-secondary"><tr>{["Type", "Price", "Quantity", "Sold", "Held", "Available", "On sale"].map((h) => <th key={h} scope="col" className="px-3 py-2">{h}</th>)}</tr></thead>
+              <tbody className="divide-y divide-studio-border">
+                {event.tiers.map((t) => (
+                  <tr key={t.id}>
+                    <td className="px-3 py-2 font-medium">{t.name}</td>
+                    <td className="px-3 py-2"><Money cents={t.price_cents} /></td>
+                    <td className="tabular px-3 py-2">{t.quantity_total}</td>
+                    <td className="tabular px-3 py-2">{t.quantity_sold}</td>
+                    <td className="tabular px-3 py-2">{t.held}</td>
+                    <td className="tabular px-3 py-2">{Math.max(0, t.quantity_total - t.quantity_sold - t.held)}</td>
+                    <td className="px-3 py-2"><TierToggle eventId={event.id} tierId={t.id} name={t.name} active={t.is_active} canWrite={ctx.canWrite} /></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
+        {tab === "attendees" ? <AttendeesTable eventId={event.id} canExport={ctx.canExport} /> : null}
+        {tab === "settings" ? (
+          <div className="max-w-xl rounded-md border border-studio-border bg-studio-panel p-4 text-sm">
+            <p>This event is live. Its web address, venue and the price of any ticket that has been ordered are locked.</p>
+            <p className="mt-2 text-text-secondary">Editing a published event is not part of this prototype. To change details before sales, edit the event while it is a draft.</p>
+          </div>
+        ) : null}
+      </div>
+    </>
+  );
+}
+
+export default function EventManagerPage(props: PageProps<"/studio/events/[id]">) {
+  return (
+    <Suspense fallback={<div className="h-40 animate-pulse rounded-md bg-studio-border" aria-hidden />}>
+      <Body {...props} />
+    </Suspense>
+  );
+}

@@ -116,8 +116,11 @@ test.describe("AUTH — registration", () => {
     await expect(page).toHaveURL("/");
     await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
     // there is no way to become an organizer by registering: Studio is closed to them
-    const res = await page.goto("/studio");
-    expect(res?.status()).toBe(404);
+    // With Cache Components the page streams first, so the HTTP status stays 200 (documented Next behaviour); what matters is
+    // that the person sees the plain not-found page and none of Studio.
+    await page.goto("/studio");
+    await expect(page.getByRole("heading", { name: "We could not find that page." })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Studio" })).toHaveCount(0);
   });
 });
 

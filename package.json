@@ -22,7 +22,8 @@
     "seed": "tsx --env-file=.env.local scripts/seed/index.ts",
     "seed:reset": "tsx --env-file=.env.local scripts/seed/index.ts --reset",
     "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test --project=desktop",
-    "seed:assert": "tsx --env-file=.env.local scripts/seed/assert-cli.ts"
+    "seed:assert": "tsx --env-file=.env.local scripts/seed/assert-cli.ts",
+    "demo:tokens": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/demo-tokens.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",

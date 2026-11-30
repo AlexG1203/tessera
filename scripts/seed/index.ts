@@ -52,6 +52,10 @@ export async function runSeed(opts: SeedOptions = {}): Promise<SeededWorld> {
         const now = opts.now ?? new Date();
         const history = await seedHistory({ client, world, now, shiftWeeks: shift, password, log });
         await finishHistory({ client, world, now, shiftWeeks: shift, refunds: history.refunds, log });
+        // The history was just inserted by thousands of statements, and autovacuum has not looked at it yet, so the planner believes
+        // these tables are nearly empty and picks nested loops that run for MINUTES at real size (this stalled whole test runs).
+        // One ANALYZE gives it real row counts before the assertions (and every query after them) run.
+        await client.query("analyze events, ticket_types, orders, order_items, payments, tickets, check_ins, refunds, inventory_holds, inventory_hold_items");
         if (opts.now) await client.query("select set_config('app.now_override', $1, false)", [opts.now.toISOString()]);
         const results = await runAssertions(client, { shiftWeeks: shift });
         if (opts.now) await client.query("select set_config('app.now_override', '', false)");

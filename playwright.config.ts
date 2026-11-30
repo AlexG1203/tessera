@@ -29,6 +29,9 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
       ALLOWED_ORIGINS: `http://localhost:${PORT}`,
       LOGIN_RATE_LIMIT_PER_MINUTE: "1000", // the suite signs in far more than 10 times a minute from one IP
+      // The demo events are dated days ahead, so the door's real entry window is closed. This flag skips ONLY the time window
+      // (never the ticket checks) and the door shows a visible "Demo: entry window check disabled" chip; env.ts forbids it in production.
+      DEMO_DOOR_ALWAYS_OPEN: "true",
     },
   },
 });

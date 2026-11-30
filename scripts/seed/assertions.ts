@@ -42,7 +42,13 @@ export async function runAssertions(client: Client, opts: { shiftWeeks?: number 
   }
   // A5 revenue and issued tickets
   {
-    const r = await q(`select o.id from orders o where o.status = 'paid' and (select count(*) from tickets k join order_items oi on oi.id = k.order_item_id where oi.order_id = o.id) <> (select sum(quantity) from order_items where order_id = o.id)`);
+    // Set-based on purpose: tickets and ordered quantities are each counted ONCE per order in a grouped subquery, then joined.
+    // The earlier per-order correlated form ran for 53 minutes under load and stalled the whole test run.
+    const r = await q(`select o.id
+                         from orders o
+                         join (select order_id, sum(quantity)::int as ordered from order_items group by order_id) q on q.order_id = o.id
+                         left join (select oi.order_id, count(*)::int as issued from tickets k join order_items oi on oi.id = k.order_item_id group by oi.order_id) t on t.order_id = o.id
+                        where o.status = 'paid' and coalesce(t.issued, 0) <> q.ordered`);
     check("A5", "every paid order has exactly its quantity of tickets", r.length === 0, `${r.length} orders`);
   }
   // A6 check-ins

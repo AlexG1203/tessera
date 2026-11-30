@@ -21,6 +21,7 @@ const PUBLIC_API_ALLOWLIST: Record<string, string> = {
   _is_trusted_writer: "called by guard triggers in the caller role; compares current_user to a fixed list",
   get_availability: "read-only public availability (returns public columns only)",
   search_events: "read-only public search",
+  studio_update_event: "SECURITY INVOKER: runs as the signed-in organizer, so RLS, column grants and guard triggers still decide",
 };
 
 describe("security — function privileges (T9 part)", () => {
