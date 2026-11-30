@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run EVERY check and stop at the first failure. Use before committing: `bash scripts/check-all.sh`
+# Run EVERY check (all of them, even after a failure) and report each; exits non-zero if any failed. Use before committing: `bash scripts/check-all.sh`
 set -u
 cd "$(dirname "$0")/.."
 fail=0

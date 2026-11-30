@@ -7,11 +7,29 @@ import { updateSession } from "@/lib/supabase/proxy-session";
  *  2. send signed-out users away from protected areas to /login?next=...
  * It never decides roles: membership/staff checks happen in layouts, route handlers and RLS.
  */
-const PROTECTED = [/^\/account(\/|$)/, /^\/studio(\/|$)/, /^\/door(\/|$)/, /^\/events\/[^/]+\/checkout(\/|$)/];
+const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+const PROTECTED =[/^\/account(\/|$)/, /^\/studio(\/|$)/, /^\/door(\/|$)/, /^\/events\/[^/]+\/checkout(\/|$)/];
 
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
   const { response, user } = await updateSession(request);
+
+  // A slug that cannot be a slug never reaches the page. With Cache Components a request-time notFound() runs after the
+  // response has started (status stays 200), so the cheap, database-free half of the check lives here and returns a real 404.
+  // A well-formed slug that matches no event still renders the not-found page with `noindex` (documented limit).
+  const eventPath = /^\/events\/([^/]+)(\/|$)/.exec(pathname);
+  if (eventPath) {
+    let slug = eventPath[1]!;
+    try { slug = decodeURIComponent(slug); } catch { slug = ""; }
+    if (!SLUG.test(slug) || slug.length > 120) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/_unknown-event";
+      url.search = "";
+      const rewritten = NextResponse.rewrite(url);
+      for (const c of response().cookies.getAll()) rewritten.cookies.set(c); // keep a refreshed session
+      return rewritten;
+    }
+  }
 
   if (!user && PROTECTED.some((re) => re.test(pathname))) {
     const url = request.nextUrl.clone();
