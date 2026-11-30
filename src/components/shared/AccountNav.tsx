@@ -10,12 +10,12 @@ export async function AccountNav() {
   const user = await getSessionUser();
   return user ? (
     <form action={logoutAction}>
-      <button type="submit" className="min-h-11 px-2 hover:underline underline-offset-4">
+      <button type="submit" className="min-h-11 whitespace-nowrap hover:underline underline-offset-4">
         Sign out
       </button>
     </form>
   ) : (
-    <Link href="/login" className="min-h-11 content-center px-2 hover:underline underline-offset-4">
+    <Link href="/login" className="min-h-11 content-center whitespace-nowrap hover:underline underline-offset-4">
       Sign in
     </Link>
   );

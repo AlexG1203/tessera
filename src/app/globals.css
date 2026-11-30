@@ -123,3 +123,9 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The order page's success check draws in once (250 ms). Reduced motion shows it already drawn. */
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}

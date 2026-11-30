@@ -40,6 +40,10 @@ const MESSAGES: Record<string, string> = {
   idempotency_key_reused: "That request key was already used for something else.",
   free_tickets_unsupported: "Free tickets are not supported in this prototype.",
   version_conflict: "Someone else changed this. Review the update.",
+  payment_not_started: "Start the payment before confirming it.",
+  payment_provider_unavailable: "We could not reach the payment service. Try again.",
+  use_plan_checkout: "This belongs to a Crew Plan. Pay from the plan page.",
+  seat_not_payable: "This seat cannot be paid for right now.",
   internal_error: "Something went wrong on our side. Try again.",
   unavailable: "The service is busy. Try again in a moment.",
 };
