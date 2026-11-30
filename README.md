@@ -3,7 +3,7 @@
 A prototype of a next-generation ticketing platform with three faces on one codebase:
 
 - **Tessera** – the attendee app: discover (Explore and **Ask**, plain-language search), buy with a hold and a countdown, **Crew Plans** (buy together, pay your own seat), and the **Living Ticket** (a signed QR that refreshes every 45 s).
-- **Tessera Studio** – the organizer: overview, a 7-step event wizard with autosave, a publish checklist, attendees and CSV export, roles (owner, editor, viewer).
+- **Tessera Studio** – the organizer: overview, a 7-step event wizard with autosave, a publish checklist, attendees and CSV export, roles (owner, manager, viewer).
 - **Tessera Door** – entry staff: paste or scan a ticket code, a full-screen result (valid, already entered, expired, refunded, wrong event), lookup and audited manual entry.
 
 Everything in the demo world is fictional. Nothing charges a real card.
@@ -40,6 +40,22 @@ Demo accounts all use the password `Demo!2026` and exist only in the local/demo 
 
 `npm run demo:tokens` prints fresh signed ticket codes to paste into the Door (the camera cannot be demonstrated from a script). `docs/demo-script.md` is the five-minute walkthrough.
 
+## Optional features
+
+Seven extra features are built, each behind its own flag in `.env.local` (default off, nothing of them is visible or reachable until switched on; a route behind an off flag answers 404). Ticket transfer was deliberately left out.
+
+| Flag | What it adds |
+|---|---|
+| `FEATURE_DUPLICATE` | **Duplicate** a live event into a new draft (text, venue, tiers, lineup; never dates, sales or codes) |
+| `FEATURE_ORG_PAGE` | Public organizer page `/o/<slug>` with its upcoming events |
+| `FEATURE_PROMO` | Promo codes: percent or fixed amount off the ticket price (fees are never discounted), usage limits, a box at checkout, a Studio tab |
+| `FEATURE_REFERRAL` | `?ref=<code>` on an event link is remembered and shown as a channel table in Studio |
+| `FEATURE_ANALYTICS` | Studio > Analytics: checkout funnel, revenue per ticket type, channels |
+| `FEATURE_MAP` | A List / Map switch on Explore (Leaflet and OpenStreetMap). **Also changes the Content-Security-Policy, which is set when the app is built, so set it for `npm run build` as well as for the server.** |
+| `FEATURE_CANCEL_EVENT` | Cancel a live event: every paid order is refunded in full, every ticket stops working, an in-flight payment is refunded rather than ticketed |
+
+`bash scripts/check-all.sh` and the browser tests run with all of them on.
+
 ## Commands
 
 | Command | What it does |
@@ -68,6 +84,9 @@ Honest list of what this prototype does not do or cannot prove:
 - **Stripe** is implemented server side (checkout creation, signed webhook verification, refunds) but was **never run against the real Stripe API**: no keys were available. The browser half of Stripe Elements is not built. The mock provider is the working default and the UI says so.
 - **Ask with a live model** was never run for the same reason. The model may only return a strict filter object; the server does all searching, so the rules-based mode gives the same shape of answer. `npm run ask:live` is for when a key exists.
 - **Content-Security-Policy** allows `'unsafe-inline'` for scripts. A per-request nonce would force every page to render dynamically and lose the cached, fast event pages. Everything else is locked down (`default-src 'self'`, no framing, no objects, `form-action 'self'`).
+- **Optional features that touch the outside world.** The map loads tiles from `tile.openstreetmap.org` (a demo is within their usage policy; a real launch needs its own tile provider). Cancelling an event queues real refunds: with the mock provider they complete instantly, but they have never been sent through the real Stripe API.
+- **Promo codes** apply to single-buyer checkout only, not to Crew Plan seats. A use is counted when the payment succeeds, so an abandoned checkout never burns one.
+- **Analytics** has no visitor step because page views are not tracked, and leaves Crew Plans out of the funnel (one shared hold is not one checkout).
 - **Camera scanning** at the Door is not built; the paste field and manual lookup are. The scanner would feed the same check.
 - **Soft 404**: a well-formed but unknown event slug renders the not-found page with status 200 (a Cache Components behaviour: the page streams before the lookup finishes) and is marked `noindex`. Malformed slugs get a real 404 from the proxy.
 - **Calendar**: the demo queries ("this weekend") assume the seeded calendar, which is anchored to **29 Nov – 5 Dec 2026**; `seed:reset` shifts it by whole weeks if you run it later.
