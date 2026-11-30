@@ -297,3 +297,44 @@ test.describe("Studio: accessibility and a phone", () => {
     await page.screenshot({ path: "test-results/shots/phone-studio.png" });
   });
 });
+
+test.describe("Duplicating an event (should-have S3)", () => {
+  test("an owner duplicates Nocturne: a draft copy opens at Schedule, with the tickets and no dates; a viewer has no button", async ({ page, browser }) => {
+    await login(page, "dani@nocturne.demo.test");
+    await page.goto("/studio/events");
+    await page.getByRole("link", { name: /Nocturne: Warehouse 07/ }).first().click();
+    await expect(page.getByRole("heading", { level: 1, name: "Nocturne: Warehouse 07" })).toBeVisible();
+    await page.getByRole("button", { name: "Duplicate" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "4. Schedule" })).toBeVisible({ timeout: 15_000 });
+    await expect(page.getByLabel("Starts", { exact: true })).toHaveValue("");
+    await page.getByRole("button", { name: "Tickets" }).click();
+    await expect(page.getByRole("heading", { level: 2, name: "5. Tickets" })).toBeVisible();
+    await expect(page.getByRole("cell", { name: "General Admission", exact: true })).toBeVisible();
+    await page.getByRole("button", { name: "Basics" }).click();
+    await expect(page.getByLabel("Title")).toHaveValue("Nocturne: Warehouse 07 (copy)");
+    // the copy is a draft: it is NOT on the public site
+    const copyId = page.url().match(/events\/([0-9a-f-]{36})/)![1];
+    const res = await page.request.get("/explore?q=Warehouse+07+copy");
+    expect(await res.text()).not.toContain("Warehouse 07 (copy)");
+
+    // clean up the copy so the other specs still see the seeded world
+    const { Client } = await import("pg");
+    const c = new Client({ connectionString: process.env.SUPABASE_DB_URL });
+    await c.connect();
+    try {
+      await c.query("delete from event_performers where event_id=$1", [copyId]);
+      await c.query("delete from events where id=$1 and status='draft'", [copyId]);
+    } finally { await c.end(); }
+
+    const viewer = await browser.newPage();
+    await login(viewer, "mihai@nocturne.demo.test");
+    await viewer.goto("/studio/events");
+    await viewer.getByRole("link", { name: /Nocturne: Warehouse 07/ }).first().click();
+    await expect(viewer.getByRole("heading", { level: 1, name: "Nocturne: Warehouse 07" })).toBeVisible();
+    await expect(viewer.getByRole("button", { name: "Duplicate" })).toHaveCount(0);
+    const nocturneId = viewer.url().match(/events\/([0-9a-f-]{36})/)![1];
+    const refused = await viewer.evaluate(async (id) => (await fetch(`/api/studio/events/${id}/duplicate`, { method: "POST" })).status, nocturneId);
+    expect(refused).toBe(403);
+    await viewer.close();
+  });
+});

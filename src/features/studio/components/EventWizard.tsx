@@ -36,9 +36,9 @@ function statusText(s: ReturnType<typeof useAutosave>["state"], at: Date | null)
  * The client checks the same rules as the server for instant feedback, but the database has the last word: a tier set over
  * capacity is refused by a trigger, and Publish runs the same checklist in SQL.
  */
-export function EventWizard({ event, canWrite, orgQs }: { event: EditorEvent; canWrite: boolean; orgQs: string }) {
+export function EventWizard({ event, canWrite, orgQs, initialStep = 1 }: { event: EditorEvent; canWrite: boolean; orgQs: string; initialStep?: number }) {
   const router = useRouter();
-  const [step, setStep] = useState(1);
+  const [step, setStep] = useState(() => Math.min(Math.max(Math.trunc(initialStep) || 1, 1), STEPS.length));
   const [f, setF] = useState<Fields>(() => ({
     title: event.title === "Untitled event" ? "" : event.title, summary: event.summary, description: event.description, category: event.category, tags: event.tags,
     age_min: event.age_min, venue_id: event.venue_id, starts_at: event.starts_at, ends_at: event.ends_at, doors_at: event.doors_at, sales_start_at: event.sales_start_at,

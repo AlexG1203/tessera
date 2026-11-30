@@ -117,3 +117,15 @@ describe("login rate limit setting", () => {
     await expect(load({ ...prod, LOGIN_RATE_LIMIT_PER_MINUTE: "1000" })).rejects.toThrow(/LOGIN_RATE_LIMIT_PER_MINUTE/);
   });
 });
+
+describe("feature flags (should-have features)", () => {
+  const FLAGS = ["FEATURE_PROMO", "FEATURE_ORG_PAGE", "FEATURE_DUPLICATE", "FEATURE_REFERRAL", "FEATURE_ANALYTICS", "FEATURE_MAP", "FEATURE_CANCEL_EVENT"] as const;
+  it("every flag is OFF unless it is set to exactly \"true\"", async () => {
+    const { env } = await load();
+    for (const f of FLAGS) expect(env[f], f).toBe(false);
+    expect((await load({ FEATURE_DUPLICATE: "true" })).env.FEATURE_DUPLICATE).toBe(true);
+  });
+  it("a loose value such as 1, yes or TRUE is refused instead of silently switching a feature on", async () => {
+    for (const v of ["1", "yes", "TRUE"]) await expect(load({ FEATURE_DUPLICATE: v }), v).rejects.toThrow(/FEATURE_DUPLICATE/);
+  });
+});

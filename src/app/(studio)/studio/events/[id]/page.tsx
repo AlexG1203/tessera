@@ -6,9 +6,11 @@ import { Suspense } from "react";
 import { Money } from "@/components/shared/Money";
 import { StatusBadge } from "@/components/shared/StatusBadge";
 import { AttendeesTable } from "@/features/studio/components/AttendeesTable";
+import { DuplicateButton } from "@/features/studio/components/DuplicateButton";
 import { EventWizard } from "@/features/studio/components/EventWizard";
 import { TierToggle } from "@/features/studio/components/TierToggle";
 import { formatEventWhen } from "@/lib/domain/dates";
+import { getEnv } from "@/lib/config/env";
 import { getStudioContext, requireEventAccess } from "@/lib/studio/context";
 import { loadEditor } from "@/lib/studio/event-editor";
 import { uuidParam } from "@/lib/schemas/holds";
@@ -32,7 +34,7 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
   const orgQs = `?org=${ctx.org.id}`;
 
   // A draft is edited in the wizard; a published event has tabs.
-  if (event.status === "draft") return <EventWizard event={event} canWrite={ctx.canWrite} orgQs={orgQs} />;
+  if (event.status === "draft") return <EventWizard event={event} canWrite={ctx.canWrite} orgQs={orgQs} initialStep={Number(sp.step) || 1} />;
 
   const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as string) : "overview";
   const sold = event.tiers.reduce((n, t) => n + t.quantity_sold, 0);
@@ -45,7 +47,10 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
           <h1 className="text-2xl">{event.title}</h1>
           {event.starts_at && event.ends_at ? <p className="text-sm text-text-secondary">{formatEventWhen(event.starts_at, event.ends_at)}</p> : null}
         </div>
-        <Link href={`/events/${event.slug}`} className="min-h-10 content-center rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">View event</Link>
+        <div className="flex flex-wrap items-center gap-2">
+          {getEnv().FEATURE_DUPLICATE && ctx.canWrite ? <DuplicateButton eventId={event.id} orgId={ctx.org.id} /> : null}
+          <Link href={`/events/${event.slug}`} className="min-h-10 content-center rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">View event</Link>
+        </div>
       </div>
       <nav aria-label="Event sections" className="mt-4 flex gap-1 border-b border-studio-border">
         {TABS.map(([k, label]) => (
