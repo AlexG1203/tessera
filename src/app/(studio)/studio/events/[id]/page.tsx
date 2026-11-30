@@ -13,6 +13,7 @@ import { TierToggle } from "@/features/studio/components/TierToggle";
 import { formatEventWhen } from "@/lib/domain/dates";
 import { getEnv } from "@/lib/config/env";
 import { getStudioContext, requireEventAccess } from "@/lib/studio/context";
+import { getChannelSplit } from "@/lib/studio/channels";
 import { loadEditor } from "@/lib/studio/event-editor";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 import { uuidParam } from "@/lib/schemas/holds";
@@ -42,6 +43,7 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
 
   const TABS = getEnv().FEATURE_PROMO ? withPromo(BASE_TABS) : BASE_TABS;
   const tab = TABS.some(([k]) => k === sp.tab) ? (sp.tab as string) : "overview";
+  const channels = tab === "overview" && getEnv().FEATURE_REFERRAL ? await getChannelSplit(ctx.userId, event.id) : null;
   const promoCodes: PromoRow[] = tab === "promo"
     ? (((await createAdminSupabase().from("promo_codes").select("id, code, kind, value, max_uses, used_count, valid_from, valid_to, is_active").eq("event_id", event.id).order("created_at")).data ?? []) as PromoRow[])
     : [];
@@ -73,6 +75,21 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
             <div className="rounded-md border border-studio-border bg-studio-panel p-4"><dt className="text-sm text-text-secondary">Capacity</dt><dd className="tabular text-2xl font-semibold">{event.capacity?.toLocaleString("en") ?? "Not set"}</dd></div>
             <div className="rounded-md border border-studio-border bg-studio-panel p-4"><dt className="text-sm text-text-secondary">Public page</dt><dd className="mt-1"><Link className="font-medium underline underline-offset-4" href={`/events/${event.slug}`}>/events/{event.slug}</Link></dd></div>
           </dl>
+        ) : null}
+        {tab === "overview" && channels ? (
+          <section aria-labelledby="channels-h" className="mt-6">
+            <h2 id="channels-h" className="text-lg font-semibold">Where orders came from</h2>
+            {channels.length === 0 ? <p className="mt-2 text-sm text-text-secondary">No paid orders yet.</p> : (
+              <div tabIndex={0} role="region" aria-label="Channels, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis mt-2 overflow-x-auto rounded-md border border-studio-border bg-studio-panel">
+                <table className="w-full text-left text-sm">
+                  <thead className="border-b border-studio-border text-xs text-text-secondary"><tr><th scope="col" className="px-3 py-2">Channel</th><th scope="col" className="px-3 py-2">Orders</th><th scope="col" className="px-3 py-2">Revenue</th></tr></thead>
+                  <tbody className="divide-y divide-studio-border">
+                    {channels.map((c) => <tr key={c.source}><td className="px-3 py-2 font-medium">{c.source}</td><td className="tabular px-3 py-2">{c.orders}</td><td className="px-3 py-2"><Money cents={c.revenue_cents} /></td></tr>)}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </section>
         ) : null}
         {tab === "tickets" ? (
           <div tabIndex={0} role="region" aria-label="Ticket types, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis overflow-x-auto rounded-md border border-studio-border bg-studio-panel">

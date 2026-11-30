@@ -3,6 +3,7 @@ import { handler } from "@/lib/api/handler";
 import { fromPgError } from "@/lib/api/errors";
 import { requireIdempotencyKey } from "@/lib/api/idempotency";
 import { json } from "@/lib/api/respond";
+import { cleanVisitorRef } from "@/lib/domain/referral";
 import { attachProvider, type OrderPayload } from "@/lib/payments/checkout";
 import { orderCreateSchema } from "@/lib/schemas/orders";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -25,7 +26,8 @@ export const POST = handler({
       p_hold: body.hold_id,
       p_provider: getEnv().PAYMENT_PROVIDER,
       p_promo: getEnv().FEATURE_PROMO ? (body.promo ?? null) : null,
-      p_source: body.source ?? null,
+      // a visitor-supplied label is only honoured under FEATURE_REFERRAL, and only if it is a valid code that is not one of our own labels
+      p_source: getEnv().FEATURE_REFERRAL ? cleanVisitorRef(body.source) : null,
     });
     if (error) throw fromPgError(error);
     const created = data as OrderPayload;

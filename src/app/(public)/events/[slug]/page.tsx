@@ -5,6 +5,7 @@ import { connection } from "next/server";
 import { Suspense } from "react";
 import { CoverImage } from "@/components/shared/CoverImage";
 import { StatusBadge } from "@/components/shared/StatusBadge";
+import { RefCapture } from "@/features/event/components/RefCapture";
 import { TicketPicker } from "@/features/event/components/TicketPicker";
 import { getEnv } from "@/lib/config/env";
 import { getEventBySlug } from "@/lib/db/event-detail";
@@ -136,6 +137,7 @@ async function EventBody({ params, searchParams }: PageProps<"/events/[slug]">) 
         </article>
 
         <aside id="tickets" aria-label="Buy tickets" className="scroll-mt-4 lg:sticky lg:top-6 lg:self-start">
+          {getEnv().FEATURE_REFERRAL ? <RefCapture /> : null}
           <TicketPicker
             slug={e.slug}
             eventId={e.id}

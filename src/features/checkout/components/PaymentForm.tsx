@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { Money } from "@/components/shared/Money";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
+import { rememberedRef } from "@/features/event/components/RefCapture";
 import { cardProblem, groupCard, normalizeCard, TEST_CARDS } from "@/lib/payments/test-cards";
 
 /** What this form must do BEFORE it can take the card. */
@@ -98,7 +99,7 @@ export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted, pro
       let kindFromServer: "mock" | "stripe" | undefined;
 
       if (prepare.kind === "create_order") {
-        const r = await call("/api/orders", promo ? { hold_id: prepare.holdId, promo } : { hold_id: prepare.holdId }, stableKey(`order:${prepare.holdId}${promo ? `:${promo.toLowerCase()}` : ""}`, memory.current));
+        const r = await call("/api/orders", { hold_id: prepare.holdId, ...(promo ? { promo } : {}), ...(rememberedRef() ? { source: rememberedRef() } : {}) }, stableKey(`order:${prepare.holdId}${promo ? `:${promo.toLowerCase()}` : ""}`, memory.current));
         if (!r.ok) {
           // the hold already became an order (refresh mid checkout): carry on with that order
           if (r.body?.error?.code === "order_exists_for_hold" && r.body.error.details?.detail) { onSubmitted(String(r.body.error.details.detail)); return; }
