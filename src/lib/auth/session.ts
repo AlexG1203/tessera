@@ -1,5 +1,6 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
+import { connection } from "next/server";
 import { ApiError } from "@/lib/api/errors";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
@@ -7,8 +8,13 @@ import { createAdminSupabase } from "@/lib/supabase/admin";
 /**
  * Identity comes from supabase.auth.getUser(), which asks the Auth server to validate the JWT.
  * getSession() alone is NEVER trusted on the server: it only decodes a cookie.
+ *
+ * `await connection()` first: who is signed in can only be known for a real request. The auth client reads the clock to check whether the
+ * token has expired, and Next (Cache Components) reports a clock read during the prerender pass as an error in dev. Saying "this needs a real
+ * request" up front is the documented fix, and changes nothing about what the page shows.
  */
 export async function getSessionUser(): Promise<User | null> {
+  await connection();
   const supabase = await createServerSupabase();
   const { data, error } = await supabase.auth.getUser();
   if (error || !data.user) return null;

@@ -39,6 +39,11 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  // A second copy of the app (for example a dev server next to the one you are using) needs its own build folder: Next locks `.next`.
+  // Only a plain folder name inside the project is accepted, so this cannot point anywhere else. Unset, nothing changes.
+  ...(/^\.next-[a-z0-9-]{1,24}$/.test(process.env.NEXT_DIST_DIR ?? "") ? { distDir: process.env.NEXT_DIST_DIR } : {}),
+  // The probe's own tsconfig: Next rewrites the one it is given to list its build folder, and that must never land in the real tsconfig.json.
+  ...(process.env.NEXT_DIST_DIR === ".next-devprobe" ? { typescript: { tsconfigPath: "tsconfig.devprobe.json" } } : {}),
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false, // do not announce the framework

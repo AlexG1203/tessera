@@ -28,6 +28,7 @@
     "demo:tokens": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/demo-tokens.ts",
     "jobs:tick": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/jobs-tick.ts",
     "check:bundle": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/check-bundle.ts",
+    "test:dev-errors": "node --env-file=.env.local node_modules/@playwright/test/cli.js test -c playwright.dev.config.ts",
     "proof": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/proof.ts"
   },
   "dependencies": {
