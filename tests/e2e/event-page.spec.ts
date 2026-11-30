@@ -139,7 +139,7 @@ test.describe("Getting tickets (F3 start)", () => {
       const t = await page.getByRole("radio", { name: /General Admission/ }).locator("xpath=ancestor::label").innerText();
       return /Only (\d+) left/.exec(t)?.[1];
     };
-    expect(await left()).toBeUndefined(); // 60 left: no "only N left" warning yet
+    expect(await left()).toBeUndefined(); // 60 left is shown plainly ("60 left"), with no urgent "Only N left" wording yet
     const res = await page.evaluate(async () => {
       const tier = new URL(location.href).searchParams.get("tier");
       const r = await fetch("/api/holds", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ ticket_type_id: tier, quantity: 8 }) });

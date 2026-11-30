@@ -16,6 +16,8 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "keys:generate": "tsx scripts/gen-qr-keys.ts",
     "check:env": "tsx --env-file=.env.local scripts/check-env.ts",
+    "predeploy": "tsx scripts/predeploy-check.ts",
+    "ask:live": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/ask-live.ts",
     "test:unit": "vitest run tests/unit",
     "test:int": "node --env-file=.env.local node_modules/vitest/vitest.mjs run tests/integration --pool=forks --no-file-parallelism",
     "test": "npm run test:unit && npm run test:int",
@@ -24,7 +26,9 @@
     "test:e2e": "node --env-file=.env.local node_modules/@playwright/test/cli.js test --project=desktop",
     "seed:assert": "tsx --env-file=.env.local scripts/seed/assert-cli.ts",
     "demo:tokens": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/demo-tokens.ts",
-    "jobs:tick": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/jobs-tick.ts"
+    "jobs:tick": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/jobs-tick.ts",
+    "check:bundle": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/check-bundle.ts",
+    "proof": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/proof.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "1.8.0",

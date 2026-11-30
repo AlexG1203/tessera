@@ -1,9 +1,47 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
+/**
+ * Content Security Policy. Strict where it can be: nothing loads from anywhere but this site, no plugins, no framing, forms post only
+ * to us. ONE deliberate loosening: `script-src` allows 'unsafe-inline'. A per-request nonce would be stricter, but Next can only add
+ * a nonce to a DYNAMICALLY rendered page, and this app relies on Partial Prerendering (a static shell with streamed content) for its
+ * speed. Next's hydration inline scripts need either a nonce or 'unsafe-inline'. Recorded in the README under "Known limits".
+ * Stripe's hosts are listed so a Stripe-mode deployment works without a second change; in mock mode nothing is ever loaded from them.
+ */
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""} https://js.stripe.com`,
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "font-src 'self'",
+  "connect-src 'self' https://api.stripe.com",
+  "frame-src https://js.stripe.com https://hooks.stripe.com",
+  "worker-src 'self' blob:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  "upgrade-insecure-requests",
+].join("; ");
+
+const securityHeaders = [
+  { key: "Content-Security-Policy", value: csp },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // camera stays allowed for this site: the Door scans tickets with it. A blanket camera=() would silently break scanning.
+  { key: "Permissions-Policy", value: 'camera=(self), microphone=(), geolocation=(), payment=(self "https://js.stripe.com")' },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
+  { key: "X-Frame-Options", value: "DENY" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
+  poweredByHeader: false, // do not announce the framework
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   async rewrites() {
     // The conventional location for a published key set; the handler lives under /api like every other route.
     return [{ source: "/.well-known/jwks.json", destination: "/api/jwks" }];

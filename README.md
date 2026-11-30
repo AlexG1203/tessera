@@ -1,36 +1,81 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Tessera
 
-## Getting Started
+A prototype of a next-generation ticketing platform with three faces on one codebase:
 
-First, run the development server:
+- **Tessera** – the attendee app: discover (Explore and **Ask**, plain-language search), buy with a hold and a countdown, **Crew Plans** (buy together, pay your own seat), and the **Living Ticket** (a signed QR that refreshes every 45 s).
+- **Tessera Studio** – the organizer: overview, a 7-step event wizard with autosave, a publish checklist, attendees and CSV export, roles (owner, editor, viewer).
+- **Tessera Door** – entry staff: paste or scan a ticket code, a full-screen result (valid, already entered, expired, refunded, wrong event), lookup and audited manual entry.
+
+Everything in the demo world is fictional. Nothing charges a real card.
+
+The plan lives in `docs/plan/` (decisions in `00-final-decisions.md`), the product blueprint in `docs/blueprint.md`, and a running log of what was built and found in `docs/progress.md`.
+
+## Stack
+
+Next.js 16 (App Router, Cache Components), TypeScript, Tailwind 4, Supabase (Postgres, Auth, RLS), Stripe in test mode plus a built-in **mock payment provider**, Anthropic for Ask (with a rules-based fallback), `jose` Ed25519 for tickets.
+
+## Run it locally
+
+Needs Node 20.12+, Docker Desktop, and the Supabase CLI (`npx supabase`).
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npx supabase start            # local Postgres, Auth, API (ports 54321/54322)
+npm run keys:generate         # writes QR signing keys to .env.local (git-ignored)
+# copy the printed API URL and anon/service keys into .env.local (see check:env)
+npm run check:env             # tells you what is missing, never prints a secret
+npm run seed:reset            # builds the demo world: 5 organizations, 16 events, ~2,800 orders
+npm run dev                   # http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Demo accounts all use the password `Demo!2026` and exist only in the local/demo database:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Who | Email | Sees |
+|---|---|---|
+| Maya (attendee, Crew Plan host) | `maya@demo.tessera.test` | wallet, checkout |
+| Luca (attendee) | `luca@demo.tessera.test` | joins Maya's plan |
+| Dani (organizer owner) | `dani@nocturne.demo.test` | Studio |
+| Mihai (organizer viewer) | `mihai@nocturne.demo.test` | Studio, read only |
+| Tudor (door) | `tudor@nocturne.demo.test` | Door |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+`npm run demo:tokens` prints fresh signed ticket codes to paste into the Door (the camera cannot be demonstrated from a script). `docs/demo-script.md` is the five-minute walkthrough.
 
-## Learn More
+## Commands
 
-To learn more about Next.js, take a look at the following resources:
+| Command | What it does |
+|---|---|
+| `npm run typecheck` / `npm run lint` | static checks |
+| `npm run test:unit` | pure logic tests |
+| `npm run test:int` | database, RLS, payments, jobs against the local stack |
+| `npm run test:e2e` | browser tests (Playwright, desktop project) |
+| `npm run check:bundle` | scans the production build for secrets and server-only code |
+| `npm run proof` | the three blueprint scenarios as one story each, twice, each pass from a fresh `seed:reset` |
+| `npm run jobs:tick` | runs the expiry and webhook-retry jobs once |
+| `bash scripts/check-all.sh` | typecheck, lint, unit, integration, build, e2e in one go |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## How money and tickets stay correct
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- A hold reserves tickets in the database (`holds`, one lock order everywhere); availability is `total - sold - held`, never a cached number.
+- An order is created idempotently and always has a payment attempt. Payment results arrive as **events** (`apply_payment_event`), so a duplicate or out-of-order webhook cannot issue two tickets.
+- If a payment arrives after the hold expired, the seat is re-reserved when possible; otherwise it is refunded, with retries and a `needs_manual` state.
+- Tickets are signed 60-second tokens; the Door checks the signature and the database state (version, status, event) and records every scan.
+- Row-level security is deny-by-default. Privileged functions are SECURITY DEFINER, callable only by the service role, and an allowlist test fails if one is exposed by accident.
 
-## Deploy on Vercel
+## Known limits
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Honest list of what this prototype does not do or cannot prove:
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Stripe** is implemented server side (checkout creation, signed webhook verification, refunds) but was **never run against the real Stripe API**: no keys were available. The browser half of Stripe Elements is not built. The mock provider is the working default and the UI says so.
+- **Ask with a live model** was never run for the same reason. The model may only return a strict filter object; the server does all searching, so the rules-based mode gives the same shape of answer. `npm run ask:live` is for when a key exists.
+- **Content-Security-Policy** allows `'unsafe-inline'` for scripts. A per-request nonce would force every page to render dynamically and lose the cached, fast event pages. Everything else is locked down (`default-src 'self'`, no framing, no objects, `form-action 'self'`).
+- **Camera scanning** at the Door is not built; the paste field and manual lookup are. The scanner would feed the same check.
+- **Soft 404**: a well-formed but unknown event slug renders the not-found page with status 200 (a Cache Components behaviour: the page streams before the lookup finishes) and is marked `noindex`. Malformed slugs get a real 404 from the proxy.
+- **Calendar**: the demo queries ("this weekend") assume the seeded calendar, which is anchored to **29 Nov – 5 Dec 2026**; `seed:reset` shifts it by whole weeks if you run it later.
+- **Node 20.12**: dependency versions are pinned (vitest 3.2.7, supabase-js 2.105.0, ssr 0.10.0, qrcode-generator 2.0.4) because newer ones need Node 22.
+- **Build warnings**: `During prerendering, fetch() rejects…` and `Date.now()` lines come from the Supabase auth client during static prerender. They are harmless and do not change any output.
+- **Hosting**: expiry of holds runs every minute through `pg_cron` inside Postgres. Vercel Hobby only allows a daily cron, so the Vercel cron is a once-a-day safety net, not the main clock.
+- Seed data and demo passwords are for local and demo databases only. Never seed a production database.
+
+## Security notes
+
+Secrets live only in git-ignored `.env.local` and the hosting environment. The service-role key is used only on the server. `npm run check:bundle` fails the build pipeline if a secret name, a secret value or a server-only marker appears in client output.

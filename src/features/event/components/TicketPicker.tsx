@@ -17,7 +17,8 @@ const WHY: Record<Exclude<TierDTO["state"], "available">, string> = {
 };
 
 function tierNote(t: TierDTO): string {
-  if (t.state === "available") return t.available <= 10 ? `Only ${t.available} left` : "";
+  // Live availability is always shown (blueprint scenario 1, step 3); a nearly sold-out tier is only worded more urgently.
+  if (t.state === "available") return t.available <= 10 ? `Only ${t.available} left` : `${t.available.toLocaleString("en")} left`;
   if (t.state === "not_started" && t.saleStartsAt) return `On sale ${formatDay(t.saleStartsAt)} at ${formatTime(t.saleStartsAt)}`;
   return WHY[t.state];
 }
@@ -165,7 +166,7 @@ export function TicketPicker({ slug, eventId, tiers, saleState, initialTier, ini
                 {t.description ? <span className="mt-0.5 block text-sm text-text-secondary">{t.description}</span> : null}
                 <span className="mt-0.5 block text-xs text-text-secondary">
                   {t.priceCents === 0 ? "Free" : <>Includes <Money cents={t.feeCents} /> fee</>}
-                  {note ? <> · <span className={cn("font-medium", can ? "text-warning" : "text-text-secondary")}>{note}</span></> : null}
+                  {note ? <> · <span className={cn("font-medium", can && t.available <= 10 ? "text-warning" : "text-text-secondary")}>{note}</span></> : null}
                 </span>
               </span>
             </label>

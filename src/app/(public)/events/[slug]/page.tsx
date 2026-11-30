@@ -149,10 +149,38 @@ async function EventBody({ params, searchParams }: PageProps<"/events/[slug]">) 
   );
 }
 
+/**
+ * What shows while the event streams in. It copies the REAL page's skeleton (cover banner, heading, facts, the ticket panel in its
+ * own column) at about the same heights, so when the content arrives nothing below it jumps. A short placeholder made the footer
+ * move by 0.11 of the screen (Lighthouse CLS); this keeps it still.
+ */
+function EventSkeleton() {
+  const bar = "animate-pulse rounded-sm bg-sand";
+  return (
+    <div aria-hidden>
+      <div className="h-36 w-full animate-pulse bg-sand sm:h-48 lg:h-56" />
+      <div className="mx-auto grid w-full max-w-[1200px] gap-10 px-4 py-8 sm:px-6 lg:grid-cols-[1fr_24rem]">
+        <div>
+          <div className={`${bar} h-4 w-24`} />
+          <div className={`${bar} mt-3 h-14 w-3/4`} />
+          <div className={`${bar} mt-4 h-6 w-2/3`} />
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">{[0, 1, 2, 3].map((i) => <div key={i} className={`${bar} h-14`} />)}</div>
+          <div className={`${bar} mt-10 h-8 w-32`} />
+          <div className={`${bar} mt-3 h-24 w-full`} />
+          <div className={`${bar} mt-10 h-8 w-32`} />
+          <div className={`${bar} mt-3 h-40 w-full`} />
+        </div>
+        <div className={`${bar} h-[28rem]`} />
+      </div>
+      <p className="sr-only" role="status">Loading event</p>
+    </div>
+  );
+}
+
 export default function EventPage(props: PageProps<"/events/[slug]">) {
   return (
     <main className="flex-1">
-      <Suspense fallback={<div className="mx-auto max-w-[1200px] px-4 py-12 sm:px-6"><div className="h-64 animate-pulse rounded-md bg-sand" aria-hidden /><p className="sr-only" role="status">Loading event</p></div>}>
+      <Suspense fallback={<EventSkeleton />}>
         <EventBody {...props} />
       </Suspense>
     </main>
