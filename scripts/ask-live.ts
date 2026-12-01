@@ -8,6 +8,29 @@ async function main() {
     console.error("ANTHROPIC_API_KEY is not set in .env.local, so there is no live model to try. Ask still works in rules mode.");
     process.exit(1);
   }
+  // Pre-flight: ONE request of a single token, before anything else, so a rejected key stops here with a plain sentence instead of five
+  // sentences quietly falling back to the rules (which looks like a partial success and is not). Reports a status, never the key.
+  const model = process.env.ANTHROPIC_MODEL?.trim() || "claude-opus-5-5";
+  const probe = await fetch("https://api.anthropic.com/v1/messages", {
+    method: "POST",
+    headers: { "x-api-key": process.env.ANTHROPIC_API_KEY!, "anthropic-version": "2023-06-01", "content-type": "application/json" },
+    body: JSON.stringify({ model, max_tokens: 1, messages: [{ role: "user", content: "hi" }] }),
+    signal: AbortSignal.timeout(15_000),
+  }).catch((e: unknown) => e as Error);
+  if (probe instanceof Error) { console.error(`Could not reach Anthropic (${probe.name}). Check the internet connection and try again.`); process.exit(1); }
+  if (!probe.ok) {
+    const type = ((await probe.json().catch(() => null)) as { error?: { type?: string } } | null)?.error?.type ?? "unknown";
+    const why: Record<number, string> = {
+      401: "Anthropic rejected the key (invalid x-api-key). It is not a working key: copy a real one from console.anthropic.com into ANTHROPIC_API_KEY in .env.local.",
+      403: "The key is valid but not allowed to use this model or service.",
+      404: `The model "${model}" does not exist for this key. Set ANTHROPIC_MODEL to a model the account can use.`,
+      429: "The account is rate limited or out of credit. Check the plan and billing in the Anthropic console.",
+    };
+    console.error(`${why[probe.status] ?? `Anthropic answered ${probe.status} (${type}).`}\nNothing was run, and nothing was spent.`);
+    process.exit(1);
+  }
+  console.log(`Key accepted by Anthropic for model ${model}. Running the five sentences...`);
+
   // `server-only` exists to stop browser bundles importing server code; in a plain Node script it would throw, so it is stubbed here.
   const require = createRequire(import.meta.url);
   require.cache[require.resolve("server-only")] = { id: "server-only", filename: "server-only", loaded: true, exports: {}, children: [], paths: [] } as unknown as NodeJS.Module;
