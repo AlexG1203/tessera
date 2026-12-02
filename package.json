@@ -16,6 +16,7 @@
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts",
     "keys:generate": "tsx scripts/gen-qr-keys.ts",
     "check:env": "tsx --env-file=.env.local scripts/check-env.ts",
+    "check:build-clean": "tsx scripts/check-clean-build.ts",
     "predeploy": "tsx scripts/predeploy-check.ts",
     "ask:live": "node --env-file=.env.local node_modules/tsx/dist/cli.mjs scripts/ask-live.ts",
     "test:unit": "vitest run tests/unit",

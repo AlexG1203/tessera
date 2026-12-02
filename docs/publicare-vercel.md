@@ -88,6 +88,9 @@ node --env-file=.env.deploy node_modules/tsx/dist/cli.mjs scripts/seed/index.ts 
 
 ## Pasul 5. Verificare înainte să trimiți linkul
 
+Înainte de deploy, local: `npm run check:build-clean`. Construiește aplicația fără nicio cheie, ca Vercel, și pică dacă ceva citește configurația în timpul build-ului (eroarea de pe Vercel: „Invalid environment configuration” în timpul `npm run build`). A prins deja două astfel de locuri.
+
+
 Cu variabilele din Vercel încărcate local (sau doar cele de mai sus într-un fișier):
 
 ```

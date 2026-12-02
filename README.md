@@ -94,6 +94,7 @@ The app runs on your computer; a free tunnel gives it a public `https` address t
 | `npm run test:unit` | pure logic tests |
 | `npm run test:int` | database, RLS, payments, jobs against the local stack |
 | `npm run test:e2e` | browser tests (Playwright, desktop project) |
+| `npm run check:build-clean` | builds with NO secrets and no `.env.local`, as a hosting service does, and fails if the build needs any (run it before a deploy; `.env.local` is restored afterwards) |
 | `npm run check:bundle` | scans the production build for secrets and server-only code |
 | `npm run proof` | the three blueprint scenarios as one story each, twice, each pass from a fresh `seed:reset` |
 | `npm run jobs:tick` | runs the expiry and webhook-retry jobs once |
