@@ -56,6 +56,29 @@ Seven extra features are built, each behind its own flag in `.env.local` (defaul
 
 `bash scripts/check-all.sh` and the browser tests run with all of them on.
 
+## Share it with anyone (a public link in 3 minutes)
+
+The app runs on your computer; a free tunnel gives it a public `https` address that anyone can open in a browser. No account, no card, nothing is deployed, and the link stops working when you close the window.
+
+1. `npm run seed:reset` (fresh demo data), and keep Docker and `npx supabase start` running.
+2. In a **second** terminal, start the tunnel. Download `cloudflared` from https://github.com/cloudflare/cloudflared/releases (the `windows-amd64.exe` file), then:
+   ```
+   cloudflared tunnel --url http://localhost:3000
+   ```
+   It prints an address like `https://random-words.trycloudflare.com`. Copy it.
+3. In the **first** terminal, give that address to the share script (it builds and starts the app for that address):
+   ```
+   powershell -ExecutionPolicy Bypass -File scripts/share.ps1 -PublicUrl https://random-words.trycloudflare.com
+   ```
+4. Send the link. Demo accounts: see the table above, password `Demo!2026`.
+
+**Why the script and not just `npm run dev`:** every action that changes something (sign in, buy, create a plan) is checked against a list of allowed addresses, so a new public address would show pages but refuse every click (`bad_origin`). The script puts the address in that list and makes the session cookie `Secure`.
+
+**Things to know before you send the link**
+- It is your laptop: if it sleeps or the window closes, the link dies. The address changes each time you start the tunnel.
+- Everyone who has the link can sign in with the demo accounts and change the demo data. The data is fictional and nothing is charged (payments are simulated), but do not put anything real in it.
+- Do not run the integration tests while people are using it: they wipe the database.
+
 ## Commands
 
 | Command | What it does |
