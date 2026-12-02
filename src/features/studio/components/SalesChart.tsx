@@ -36,19 +36,19 @@ export function SalesChart({ weeks }: { weeks: WeekBucket[] }) {
       </div>
       <div tabIndex={0} role="region" aria-label="Sales chart, scrollable" className="focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-lapis mt-3 overflow-x-auto">
         <svg viewBox={`0 0 ${W} ${H}`} className="min-w-[420px] w-full" role="img" aria-label={`Weekly ${metric} for the last eight weeks. A table with the same numbers follows.`}>
-          {[0.5, 1].map((f) => <line key={f} x1={padL} x2={W - padL} y1={padT + (H - padT - padB) * (1 - f)} y2={padT + (H - padT - padB) * (1 - f)} stroke="#e3e5e8" strokeDasharray="3 4" />)}
+          {[0.5, 1].map((f) => <line key={f} x1={padL} x2={W - padL} y1={padT + (H - padT - padB) * (1 - f)} y2={padT + (H - padT - padB) * (1 - f)} stroke="#2a2a33" strokeDasharray="3 4" />)}
           {weeks.map((w, i) => {
             const h = ((H - padT - padB) * val(w)) / max;
             const x = padL + i * bw + bw * 0.18;
             return (
               <g key={w.week_start}>
-                <rect x={x} y={H - padB - h} width={bw * 0.64} height={Math.max(h, val(w) > 0 ? 2 : 0)} rx={2} fill={i === weeks.length - 1 ? "#c23b1f" : "#14110f"} />
-                <text x={x + bw * 0.32} y={H - padB - h - 4} textAnchor="middle" fontSize="10" fill="#5b544c">{val(w) > 0 ? fmt(val(w)) : ""}</text>
-                <text x={x + bw * 0.32} y={H - 10} textAnchor="middle" fontSize="10" fill="#5b544c">{label(w.week_start)}</text>
+                <rect x={x} y={H - padB - h} width={bw * 0.64} height={Math.max(h, val(w) > 0 ? 2 : 0)} rx={2} fill={i === weeks.length - 1 ? "#ff7ad9" : "#6a6a7a"} />
+                <text x={x + bw * 0.32} y={H - padB - h - 4} textAnchor="middle" fontSize="10" fill="#a7a7b3">{val(w) > 0 ? fmt(val(w)) : ""}</text>
+                <text x={x + bw * 0.32} y={H - 10} textAnchor="middle" fontSize="10" fill="#a7a7b3">{label(w.week_start)}</text>
               </g>
             );
           })}
-          <line x1={padL} x2={W - padL} y1={H - padB} y2={H - padB} stroke="#14110f" />
+          <line x1={padL} x2={W - padL} y1={H - padB} y2={H - padB} stroke="#6a6a7a" />
         </svg>
       </div>
       {empty ? <p className="mt-2 text-sm text-text-secondary">No sales in these weeks yet.</p> : null}

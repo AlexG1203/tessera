@@ -21,7 +21,7 @@ export function SeatCheckoutClient({ planId, seatId, slug, expiresAt, serverNow,
     <div className="space-y-5">
       <Countdown expiresAt={expiresAt} serverNow={serverNow} onExpire={onExpire} label="The crew's seats are held for" />
       {ended ? (
-        <div role="alert" className="rounded-md border border-danger bg-white p-4">
+        <div role="alert" className="rounded-md border border-danger bg-surface p-4">
           <p className="font-medium">The plan&apos;s time is up.</p>
           <p className="mt-1 text-sm text-text-secondary">If a payment was already started it will still be confirmed.</p>
         </div>

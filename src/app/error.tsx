@@ -19,7 +19,7 @@ export default function ErrorPage({ error, unstable_retry }: { error: Error & { 
         <button type="button" onClick={() => unstable_retry()} className="inline-flex min-h-11 items-center rounded-sm bg-terracotta px-4 font-medium text-on-primary hover:brightness-95">
           Try again
         </button>
-        <Link href="/" className="inline-flex min-h-11 items-center rounded-sm border border-ink px-4 font-medium hover:bg-sand">
+        <Link href="/" className="inline-flex min-h-11 items-center rounded-sm border border-control px-4 font-medium hover:bg-sand">
           Back to home
         </Link>
       </div>

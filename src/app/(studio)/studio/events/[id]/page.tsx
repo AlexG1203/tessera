@@ -60,13 +60,13 @@ async function Body({ params, searchParams }: PageProps<"/studio/events/[id]">) 
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {getEnv().FEATURE_DUPLICATE && ctx.canWrite ? <DuplicateButton eventId={event.id} orgId={ctx.org.id} /> : null}
-          <Link href={`/events/${event.slug}`} className="min-h-10 content-center rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">View event</Link>
+          <Link href={`/events/${event.slug}`} className="min-h-10 content-center rounded-sm border border-control px-3 text-sm font-medium hover:bg-sand">View event</Link>
         </div>
       </div>
       <nav aria-label="Event sections" className="mt-4 flex gap-1 overflow-x-auto border-b border-studio-border [&>a]:shrink-0">
         {TABS.map(([k, label]) => (
           <Link key={k} href={`/studio/events/${event.id}?org=${ctx.org.id}&tab=${k}`} aria-current={tab === k ? "page" : undefined}
-            className={cn("-mb-px min-h-10 content-center border-b-2 px-3 text-sm font-medium", tab === k ? "border-ink" : "border-transparent text-text-secondary hover:text-ink")}>{label}</Link>
+            className={cn("-mb-px min-h-10 content-center border-b-2 px-3 text-sm font-medium", tab === k ? "border-control" : "border-transparent text-text-secondary hover:text-ink")}>{label}</Link>
         ))}
       </nav>
       <div className="mt-4">

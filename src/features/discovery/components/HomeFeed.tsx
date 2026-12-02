@@ -7,7 +7,7 @@ export async function HomeFeed({ now }: { now: Date }) {
   const { hero, featured, collections } = await getHomeFeed(now);
   if (!hero) {
     return (
-      <div className="mt-10 rounded-md border border-sand bg-white p-10 text-center">
+      <div className="mt-10 rounded-md border border-sand bg-surface p-10 text-center">
         <p className="text-lg">Nothing is on sale yet.</p>
         <p className="mt-1 text-sm text-text-secondary">Check back soon.</p>
       </div>

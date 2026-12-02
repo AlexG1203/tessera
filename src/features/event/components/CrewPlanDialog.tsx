@@ -53,19 +53,19 @@ export function CrewPlanDialog({ eventId, tierId, tierName, max, signedInHint }:
     );
   }
   return (
-    <div role="dialog" aria-labelledby={`${dialogId}-h`} className="mt-3 rounded-md border border-ink bg-paper p-4">
+    <div role="dialog" aria-labelledby={`${dialogId}-h`} className="mt-3 rounded-md border border-control bg-paper p-4">
       <h3 id={`${dialogId}-h`} className="text-lg">Buy with friends</h3>
       <p className="mt-1 text-sm text-text-secondary">We hold {tierName} seats for your crew. Send them the link; each person pays only for their own seat. Seats nobody pays for go back on sale when the time runs out.</p>
       <div className="mt-3 flex items-center justify-between gap-3">
         <span id={`${dialogId}-n`} className="font-medium">Seats</span>
         <div role="group" aria-labelledby={`${dialogId}-n`} className="flex items-center">
-          <button type="button" aria-label="One fewer seat" disabled={seats <= 2 || busy} onClick={() => setSeats(seats - 1)} className="grid size-11 place-items-center rounded-l-sm border border-ink text-xl disabled:opacity-40"><span aria-hidden>−</span></button>
-          <output aria-live="polite" className="tabular grid h-11 min-w-12 place-items-center border-y border-ink px-3 font-semibold">{seats}</output>
-          <button type="button" aria-label="One more seat" disabled={seats >= top || busy} onClick={() => setSeats(seats + 1)} className="grid size-11 place-items-center rounded-r-sm border border-ink text-xl disabled:opacity-40"><span aria-hidden>+</span></button>
+          <button type="button" aria-label="One fewer seat" disabled={seats <= 2 || busy} onClick={() => setSeats(seats - 1)} className="grid size-11 place-items-center rounded-l-sm border border-control text-xl disabled:opacity-40"><span aria-hidden>−</span></button>
+          <output aria-live="polite" className="tabular grid h-11 min-w-12 place-items-center border-y border-control px-3 font-semibold">{seats}</output>
+          <button type="button" aria-label="One more seat" disabled={seats >= top || busy} onClick={() => setSeats(seats + 1)} className="grid size-11 place-items-center rounded-r-sm border border-control text-xl disabled:opacity-40"><span aria-hidden>+</span></button>
         </div>
       </div>
       <label htmlFor={`${dialogId}-name`} className="mt-3 block text-sm font-medium">Plan name (optional)</label>
-      <input id={`${dialogId}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Friday crew" className="mt-1 min-h-11 w-full rounded-sm border border-ink bg-white px-3" />
+      <input id={`${dialogId}-name`} value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="Friday crew" className="mt-1 min-h-11 w-full rounded-sm border border-control bg-surface px-3" />
       <div className="mt-4 flex gap-2">
         <Button onClick={() => void create()} disabled={busy} aria-busy={busy} className="flex-1">{busy ? "Creating…" : "Create plan"}</Button>
         <Button variant="tertiary" onClick={() => setOpen(false)} disabled={busy}>Cancel</Button>

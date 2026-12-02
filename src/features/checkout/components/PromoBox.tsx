@@ -47,7 +47,7 @@ export function PromoBox({ holdId, applied, onApplied }: { holdId: string; appli
 
   if (applied) {
     return (
-      <div className="rounded-md border border-sand bg-white p-4 text-sm" role="status">
+      <div className="rounded-md border border-sand bg-surface p-4 text-sm" role="status">
         <p className="flex flex-wrap items-baseline justify-between gap-2">
           <span><span className="font-medium">Code {applied.code}</span> takes <Money cents={applied.discountCents} /> off.</span>
           <button type="button" onClick={() => onApplied(null)} className="min-h-9 font-medium underline underline-offset-4">Remove</button>

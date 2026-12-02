@@ -38,7 +38,7 @@ export function CancelEvent({ eventId, title, version, numbers }: { eventId: str
   return (
     <>
       <Button variant="destructive" onClick={() => { setTyped(""); setError(null); ref.current?.showModal(); }} aria-haspopup="dialog">Cancel event</Button>
-      <dialog ref={ref} aria-labelledby={`${id}-h`} aria-describedby={`${id}-d`} className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-md border border-ink bg-paper p-5 text-ink backdrop:bg-black/50">
+      <dialog ref={ref} aria-labelledby={`${id}-h`} aria-describedby={`${id}-d`} className="m-auto w-[min(32rem,calc(100vw-2rem))] rounded-md border border-control bg-paper p-5 text-ink backdrop:bg-black/50">
         <h2 id={`${id}-h`} className="text-xl">Cancel {title}?</h2>
         <div id={`${id}-d`} className="mt-3 space-y-2 text-sm">
           <p>This cannot be undone. Buyers are told the event is cancelled, their tickets stop working at the door at once, and every paid order is refunded in full.</p>
@@ -51,7 +51,7 @@ export function CancelEvent({ eventId, title, version, numbers }: { eventId: str
           <p className="text-text-secondary">Refunds are sent one by one and retried if the payment provider is slow. You will see any that need a person.</p>
         </div>
         <label htmlFor={`${id}-t`} className="mt-4 block text-sm font-medium">Type the event name to confirm</label>
-        <input id={`${id}-t`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" placeholder={title} className="mt-1 min-h-11 w-full rounded-sm border border-ink bg-white px-3" />
+        <input id={`${id}-t`} value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" placeholder={title} className="mt-1 min-h-11 w-full rounded-sm border border-control bg-surface px-3" />
         {error ? <p role="alert" className="mt-2 text-sm font-medium text-danger">{error}</p> : null}
         <div className="mt-5 flex flex-wrap justify-end gap-2">
           <Button variant="secondary" onClick={() => ref.current?.close()} disabled={busy}>Keep the event</Button>

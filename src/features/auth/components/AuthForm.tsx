@@ -29,7 +29,7 @@ export function AuthForm({ mode, next }: { mode: "login" | "register"; next?: st
 
       <div ref={summary} tabIndex={-1} role="alert" aria-live="assertive" className="outline-none">
         {hasError ? (
-          <div className="rounded-sm border border-danger bg-white p-3 text-sm text-danger">
+          <div className="rounded-sm border border-danger bg-surface p-3 text-sm text-danger">
             <p className="font-semibold">{state.message ?? "Check the fields below."}</p>
             {Object.values(f).length > 1 ? (
               <ul className="mt-1 list-disc pl-5">

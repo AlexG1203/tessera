@@ -100,7 +100,7 @@ async function EventBody({ params, searchParams }: PageProps<"/events/[slug]">) 
           {e.lineup.length > 0 ? (
             <section aria-labelledby="lineup" className="mt-10">
               <h2 id="lineup" className="text-2xl">{e.category === "conference" ? "Speakers" : "Lineup"}</h2>
-              <ul className="mt-3 divide-y divide-sand rounded-md border border-sand bg-white">
+              <ul className="mt-3 divide-y divide-sand rounded-md border border-sand bg-surface">
                 {e.lineup.map((p) => (
                   <li key={p.name} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 px-4 py-3">
                     <span>
@@ -119,7 +119,7 @@ async function EventBody({ params, searchParams }: PageProps<"/events/[slug]">) 
           {e.faq.length > 0 ? (
             <section aria-labelledby="faq" className="mt-10">
               <h2 id="faq" className="text-2xl">Good to know</h2>
-              <div className="mt-3 divide-y divide-sand rounded-md border border-sand bg-white">
+              <div className="mt-3 divide-y divide-sand rounded-md border border-sand bg-surface">
                 {e.faq.map((f, i) => (
                   <details key={i} className="group px-4 py-3">
                     <summary className="min-h-11 cursor-pointer content-center font-medium">{f.q}</summary>

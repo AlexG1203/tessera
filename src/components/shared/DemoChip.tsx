@@ -5,7 +5,7 @@ export function DemoChip({ children, className }: { children: React.ReactNode; c
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1 rounded-pill border border-warning bg-white px-2 py-0.5 text-xs font-semibold text-warning",
+        "inline-flex items-center gap-1 rounded-pill border border-warning bg-surface px-2 py-0.5 text-xs font-semibold text-warning",
         className,
       )}
     >

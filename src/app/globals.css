@@ -1,35 +1,51 @@
 @import "tailwindcss";
 
 /*
- * Tessera design tokens (blueprint §9). Warm, editorial, tactile.
- * Contrast notes (computed with WCAG 2.x, see docs/plan/01 R-27):
- *  - Terracotta on Sand is 4.10:1 and Warning on Sand is 3.92:1 -> do NOT use them as normal-size text on Sand.
- *  - Disabled (#9A9288) is exempt from contrast rules, never use it for readable content.
+ * Tessera design tokens: a NIGHT theme. Near-black surfaces, white type, hot-pink as the one action colour, and neon cyan / green / violet as
+ * secondary light, taken from a festival-at-night photograph (the glow of a fairground against a black sky).
+ *
+ * The OLD token names are kept as aliases (paper, sand, ink, terracotta, lapis) so the ~400 class usages keep working, but their MEANING is now:
+ *   paper      the page background           sand       a quiet surface and the hairline border of a card
+ *   ink        the strongest foreground      terracotta the primary action (pink)       lapis the focus ring and links (cyan)
+ * So `bg-ink text-paper` is a LIGHT chip with DARK text, and `border-ink` is a visible control border.
+ *
+ * Every pair is computed, not eyeballed (tests/unit/contrast.test.ts). The ones that bite in a dark theme:
+ *  - WHITE text on the pink is only 2.3:1. Text on the pink and on every neon is DARK (--color-on-primary), 8.5:1.
+ *  - The quiet card border is deliberately faint (decoration). Anything that says "this is a control" uses --color-control, which is 3:1 or more
+ *    on every surface (WCAG 1.4.11).
  */
 @theme {
-  /* Core palette */
-  --color-ink: #14110f;
-  --color-paper: #f6f2ea;
-  --color-sand: #e9e1d2;
-  --color-terracotta: #c23b1f;
-  --color-lapis: #2d3db4;
+  /* Surfaces, darkest to lightest */
+  --color-paper: #0a0a0c;          /* page */
+  --color-surface: #141418;        /* cards, inputs, panels */
+  --color-raised: #1c1c22;         /* popovers, hover, a card on a card */
+  --color-sand: #2e2e38;           /* hairline borders and quiet fills (decoration) */
+  --color-control: #6a6a7a;        /* borders of inputs and buttons: 3:1 on every surface */
 
-  /* Semantic */
-  --color-success: #1f7a4d;
-  --color-warning: #9a6200;
-  --color-danger: #b42318;
-  --color-info: #2d3db4;
+  /* Foreground */
+  --color-ink: #f5f5f7;
+  --color-text: #f5f5f7;
+  --color-text-secondary: #a7a7b3;
+  --color-text-disabled: #8a8a97;
+  --color-on-primary: #0a0a0c;     /* DARK text on pink and on every neon fill */
 
-  /* Text */
-  --color-text: #14110f;
-  --color-text-secondary: #5b544c;
-  --color-text-disabled: #9a9288;
-  --color-on-primary: #ffffff;
+  /* Light */
+  --color-terracotta: #ff7ad9;     /* the primary action: hot pink */
+  --color-pink-deep: #ff4fc3;
+  --color-lapis: #2de2ff;          /* focus ring and links: cyan */
+  --color-neon-green: #3dff9a;
+  --color-neon-violet: #a98bff;
 
-  /* Studio surfaces */
-  --color-studio-bg: #f4f5f7;
-  --color-studio-panel: #ffffff;
-  --color-studio-border: #e3e5e8;
+  /* Semantic: all are LIGHT on dark, and a fill of them takes dark text */
+  --color-success: #3dff9a;
+  --color-warning: #ffc24d;
+  --color-danger: #ff6b6b;
+  --color-info: #2de2ff;
+
+  /* Studio: the same night, a touch flatter, for dense screens */
+  --color-studio-bg: #0d0d10;
+  --color-studio-panel: #16161b;
+  --color-studio-border: #2a2a33;
 
   /* Typography */
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
@@ -55,7 +71,9 @@
   --radius-pill: 999px;
 
   /* Elevation: borders first, one shadow token for popovers and sheets */
-  --shadow-pop: 0 8px 24px rgba(20, 17, 15, 0.12);
+  --shadow-pop: 0 8px 32px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.04);
+  /* A glow, used sparingly on the one thing that matters on a screen (the primary action, a live status) */
+  --shadow-glow: 0 0 24px rgba(255, 122, 217, 0.35);
 
   /* Breakpoints */
   --breakpoint-xs: 480px;
@@ -68,9 +86,9 @@
 }
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
   --background: var(--color-paper);
-  --foreground: var(--color-ink);
+  --foreground: var(--color-text);
 }
 
 /* Studio uses the same tokens at higher density with cooler neutral surfaces */
@@ -103,7 +121,7 @@
     line-height: 1.2;
     font-weight: 500;
   }
-  /* Visible focus ring: 2px Lapis, offset 2 (blueprint §9 accessibility) */
+  /* Visible focus ring: 2px cyan, offset 2 (blueprint §9 accessibility). Cyan is 12:1 on the page and 11:1 on a card. */
   :focus-visible {
     outline: 2px solid var(--color-lapis);
     outline-offset: 2px;
@@ -128,4 +146,67 @@
 @keyframes draw {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+
+/* ---- Night theme details ---------------------------------------------------------------------------------------------------------------- */
+
+/* The primary action is the one thing that glows. Hover brightens it; it never glows when disabled. */
+button.bg-terracotta:not(:disabled),
+a.bg-terracotta {
+  box-shadow: var(--shadow-glow);
+  transition: box-shadow 150ms var(--ease-out), filter 150ms var(--ease-out);
+}
+button.bg-terracotta:not(:disabled):hover,
+a.bg-terracotta:hover {
+  filter: brightness(1.08);
+  box-shadow: 0 0 32px rgba(255, 122, 217, 0.5);
+}
+
+/* Native form controls (checkbox, radio, select arrow, date picker) follow the dark scheme and use the pink */
+input, select, textarea { color-scheme: dark; }
+input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.85); }
+::placeholder { color: var(--color-text-disabled); opacity: 1; }
+::selection { background: rgba(255, 122, 217, 0.35); color: var(--color-text); }
+
+/* The map: OpenStreetMap only ships a light style, so its tiles are darkened with a filter (no new tile host, so the CSP is unchanged).
+   The markers and popups sit above the tile layer and keep their own colours. */
+.leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.9) saturate(0.75); }
+.leaflet-container { background: var(--color-paper); font-family: var(--font-sans); }
+/* a tile that has not loaded yet is an empty box: the invert above would turn it white, so it is made dark instead */
+.leaflet-tile-container img, .leaflet-tile { background: var(--color-paper); }
+.leaflet-tile:not(.leaflet-tile-loaded) { visibility: hidden; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--color-surface); color: var(--color-text); box-shadow: var(--shadow-pop); }
+.leaflet-popup-content a { color: var(--color-lapis); }
+.leaflet-bar a, .leaflet-bar a:hover { background: var(--color-surface); color: var(--color-text); border-color: var(--color-sand); }
+.leaflet-control-attribution { background: rgba(10, 10, 12, 0.75) !important; color: var(--color-text-secondary) !important; }
+.leaflet-control-attribution a { color: var(--color-lapis) !important; }
+
+/* A native <dialog> (the cancel confirmation) */
+dialog { background: var(--color-surface); color: var(--color-text); }
+dialog::backdrop { background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(3px); }
+
+/* A disabled primary action must look INACTIVE, not like a faded pink: dark text on a half-transparent pink is neither clear nor readable.
+   One rule for every component that uses the primary style, whatever opacity it also sets. */
+button.bg-terracotta:disabled,
+button.bg-terracotta[aria-disabled="true"] {
+  background: var(--color-raised);
+  color: var(--color-text-secondary);
+  box-shadow: none;
+  opacity: 1;
+  cursor: not-allowed;
+}
+
+/* The night glow: soft pink, violet and cyan light bleeding in from the corners, fixed behind the content (the colour of a fairground on a dark sky).
+   Pure decoration: it carries no meaning, sits behind everything, and its peak is capped at 16% so the faintest text keeps 4.5:1 on the brightest
+   point of it (computed in tests/unit/contrast.test.ts, which also fails if anyone raises it). Studio and the Door stay flat: dense screens do not glow. */
+body:not([data-area]) {
+  background-image:
+    radial-gradient(60rem 40rem at 8% -8%, rgba(255, 122, 217, 0.16), transparent 60%),
+    radial-gradient(52rem 38rem at 96% 4%, rgba(169, 139, 255, 0.14), transparent 62%),
+    radial-gradient(48rem 34rem at 78% 108%, rgba(45, 226, 255, 0.10), transparent 62%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+@media (prefers-reduced-motion: reduce), (prefers-contrast: more) {
+  body:not([data-area]) { background-image: none; }
 }

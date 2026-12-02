@@ -1,6 +1,6 @@
 /**
  * Deterministic cover art (blueprint section 9: "a deterministic color-field fallback when an image is missing").
- * The same title always yields the same cover, with no network and no image file: a warm color field, a large initial
+ * The same title always yields the same cover, with no network and no image file: a night-coloured field, a large initial
  * and a mosaic of tiles that echoes the Tessera logo. Pure functions so they are testable.
  */
 export interface CoverStyle {
@@ -12,14 +12,17 @@ export interface CoverStyle {
   seed: number[];
 }
 
-// Six palettes drawn from the design tokens. Every ink/background pair keeps at least 4.5:1 contrast (tested).
+// Eight night-time palettes, taken from the same festival photograph as the design tokens: three flat neons (pink, cyan, green), a violet, and four
+// deep-coloured fields with a neon accent. Every ink/background pair keeps at least 4.5:1 contrast (tested); the accent colours the decorative mosaic tiles.
 export const PALETTES = [
-  { background: "#C23B1F", ink: "#FFFFFF", accent: "#F6F2EA" }, // terracotta
-  { background: "#14110F", ink: "#F6F2EA", accent: "#C23B1F" }, // ink
-  { background: "#2D3DB4", ink: "#FFFFFF", accent: "#E9E1D2" }, // lapis
-  { background: "#E9E1D2", ink: "#14110F", accent: "#C23B1F" }, // sand
-  { background: "#1F7A4D", ink: "#FFFFFF", accent: "#F6F2EA" }, // success green
-  { background: "#5B544C", ink: "#F6F2EA", accent: "#E9E1D2" }, // warm grey
+  { background: "#FF7AD9", ink: "#0A0A0C", accent: "#FFFFFF" }, // hot pink
+  { background: "#0A0A0C", ink: "#F5F5F7", accent: "#FF7AD9" }, // black and pink
+  { background: "#2DE2FF", ink: "#0A0A0C", accent: "#0A0A0C" }, // cyan
+  { background: "#3DFF9A", ink: "#0A0A0C", accent: "#0A0A0C" }, // green
+  { background: "#A98BFF", ink: "#0A0A0C", accent: "#FFFFFF" }, // violet
+  { background: "#1C1030", ink: "#F5F5F7", accent: "#2DE2FF" }, // deep purple and cyan
+  { background: "#06222B", ink: "#F5F5F7", accent: "#3DFF9A" }, // deep teal and green
+  { background: "#2A0F24", ink: "#F5F5F7", accent: "#FF7AD9" }, // deep magenta and pink
 ] as const;
 
 /** FNV-1a: tiny, fast, well distributed, no dependencies. */

@@ -27,7 +27,7 @@ export function Field({ name, label, error, hint, className, ...input }: FieldPr
         aria-invalid={error ? true : undefined}
         aria-describedby={[hintId, errId].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "min-h-11 rounded-sm border bg-white px-3 text-base text-ink placeholder:text-text-secondary/70",
+          "min-h-11 rounded-sm border bg-surface px-3 text-base text-ink placeholder:text-text-secondary/70",
           error ? "border-danger" : "border-sand",
           className,
         )}

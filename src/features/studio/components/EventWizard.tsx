@@ -112,10 +112,10 @@ export function EventWizard({ event, canWrite, orgQs, initialStep = 1 }: { event
         <p role="status" aria-live="polite" className={cn("text-sm", save.state === "conflict" || save.state === "forbidden" ? "font-medium text-danger" : "text-text-secondary")}>{disabled ? "" : statusText(save.state, save.savedAt)}</p>
       </div>
       {!canWrite ? <p className="mt-2 rounded-sm border border-studio-border bg-studio-panel p-2 text-sm">You can look at this event but not change it.</p> : null}
-      {fieldErr._save ? <p role="alert" className="mt-2 rounded-sm border border-danger bg-white p-2 text-sm font-medium text-danger">{fieldErr._save}</p> : null}
+      {fieldErr._save ? <p role="alert" className="mt-2 rounded-sm border border-danger bg-surface p-2 text-sm font-medium text-danger">{fieldErr._save}</p> : null}
 
       {save.state === "conflict" ? (
-        <div role="alertdialog" aria-labelledby="conf-h" className="mt-4 rounded-md border border-danger bg-white p-4">
+        <div role="alertdialog" aria-labelledby="conf-h" className="mt-4 rounded-md border border-danger bg-surface p-4">
           <h2 id="conf-h" className="text-base font-semibold">Someone else changed this</h2>
           <p className="mt-1 text-sm">Another person saved this event while you were editing. Reload to see their version, or keep what you typed and save it over theirs.</p>
           <div className="mt-3 flex gap-2">
@@ -218,7 +218,7 @@ export function EventWizard({ event, canWrite, orgQs, initialStep = 1 }: { event
             {tierError ? <p role="alert" className="text-sm font-medium text-danger">{tierError}</p> : null}
             <div role="group" aria-label="Capacity" className={cn("rounded-sm border p-3 text-sm", over ? "border-danger" : "border-studio-border")}>
               <p className="font-medium">{activeTotal.toLocaleString("en")} of {Number.isFinite(capLimit) ? capLimit.toLocaleString("en") : "no limit set"} seats assigned to ticket types</p>
-              <div className="mt-2 h-2 rounded-pill bg-studio-bg"><div className={cn("h-2 rounded-pill", over ? "bg-danger" : "bg-ink")} style={{ width: `${Number.isFinite(capLimit) ? Math.min(100, (activeTotal / Math.max(1, capLimit)) * 100) : 0}%` }} /></div>
+              <div className="mt-2 h-2 rounded-pill bg-studio-bg"><div className={cn("h-2 rounded-pill", over ? "bg-danger" : "bg-terracotta")} style={{ width: `${Number.isFinite(capLimit) ? Math.min(100, (activeTotal / Math.max(1, capLimit)) * 100) : 0}%` }} /></div>
               {over ? <p className="mt-2 font-medium text-danger">Tiers total {activeTotal}; {venue && venue.capacity <= (f.capacity ?? Infinity) ? "venue" : "event"} capacity is {capLimit}.</p> : null}
             </div>
           </>

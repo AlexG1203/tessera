@@ -72,7 +72,7 @@ export function PromoPanel({ eventId, codes, canWrite }: { eventId: string; code
           <Field name="code" label="New promo code" value={code} onChange={(e) => setCode(e.target.value)} error={fields.code} maxLength={30} autoComplete="off" />
           <div className="flex flex-col gap-1.5">
             <label htmlFor="promo-kind" className="text-sm font-medium">Type</label>
-            <select id="promo-kind" value={kind} onChange={(e) => { const k = e.target.value as "percent" | "amount"; setKind(k); setValue(k === "percent" ? "10" : "5"); }} className="min-h-11 rounded-sm border border-sand bg-white px-3">
+            <select id="promo-kind" value={kind} onChange={(e) => { const k = e.target.value as "percent" | "amount"; setKind(k); setValue(k === "percent" ? "10" : "5"); }} className="min-h-11 rounded-sm border border-sand bg-surface px-3">
               <option value="percent">Percent off</option>
               <option value="amount">Fixed amount off (EUR)</option>
             </select>

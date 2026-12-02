@@ -37,7 +37,7 @@ export function CheckoutClient({ holdId, slug, expiresAt, serverNow, totalCents,
     <div className="space-y-5">
       <Countdown expiresAt={expiresAt} serverNow={serverNow} onExpire={onExpire} />
       {ended ? (
-        <div role="alert" className="rounded-md border border-danger bg-white p-4">
+        <div role="alert" className="rounded-md border border-danger bg-surface p-4">
           <p className="font-medium">Your hold has ended.</p>
           <p className="mt-1 text-sm text-text-secondary">The tickets went back on sale. If a payment was already started it will still be confirmed.</p>
           <a href={`/events/${slug}`} className="mt-3 inline-flex min-h-11 items-center font-medium underline underline-offset-4">Choose your tickets again</a>

@@ -37,12 +37,12 @@ async function Body({ searchParams }: PageProps<"/studio/analytics">) {
           <input type="hidden" name="org" value={ctx.org.id} />
           <div className="flex flex-col gap-1">
             <label htmlFor="an-event" className="text-sm font-medium">Event</label>
-            <select id="an-event" name="event" defaultValue={eventId ?? ""} className="min-h-10 rounded-sm border border-studio-border bg-white px-2 text-sm">
+            <select id="an-event" name="event" defaultValue={eventId ?? ""} className="min-h-10 rounded-sm border border-studio-border bg-surface px-2 text-sm">
               <option value="">All events</option>
               {events.map((e) => <option key={e.id} value={e.id}>{e.title}</option>)}
             </select>
           </div>
-          <button type="submit" className="min-h-10 rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">Show</button>
+          <button type="submit" className="min-h-10 rounded-sm border border-control px-3 text-sm font-medium hover:bg-sand">Show</button>
         </form>
       </div>
 
@@ -56,7 +56,7 @@ async function Body({ searchParams }: PageProps<"/studio/analytics">) {
                 <span className="font-medium">{s.label}</span>
                 <span className="tabular">{s.n.toLocaleString("en")}{s.rate !== null ? <span className="ml-2 text-text-secondary">{s.rate}% of the step before</span> : null}</span>
               </div>
-              <div className="mt-1 h-2 rounded-pill bg-studio-bg" aria-hidden><div className="h-2 rounded-pill bg-ink" style={{ width: `${(s.n / widest) * 100}%` }} /></div>
+              <div className="mt-1 h-2 rounded-pill bg-studio-bg" aria-hidden><div className="h-2 rounded-pill bg-terracotta" style={{ width: `${(s.n / widest) * 100}%` }} /></div>
             </li>
           ))}
         </ol>

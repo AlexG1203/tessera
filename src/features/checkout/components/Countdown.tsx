@@ -38,7 +38,7 @@ export function Countdown({ expiresAt, serverNow, onExpire, label = "Your ticket
   const ss = String(left % 60).padStart(2, "0");
   const low = left > 0 && left <= 60;
   return (
-    <div className={cn("flex items-baseline justify-between gap-3 rounded-md border px-4 py-3", low ? "border-warning bg-white" : "border-sand bg-white", className)}>
+    <div className={cn("flex items-baseline justify-between gap-3 rounded-md border px-4 py-3", low ? "border-warning bg-surface" : "border-sand bg-surface", className)}>
       <span className="text-sm text-text-secondary">{left === 0 ? "Your hold has ended" : label}</span>
       {/* the visible clock is not announced every second; a single polite message is made at one minute and at zero */}
       <span aria-hidden className={cn("tabular text-xl font-semibold", low && "text-warning")}>{mm}:{ss}</span>

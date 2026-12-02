@@ -86,14 +86,14 @@ export function AttendeesTable({ eventId, canExport }: { eventId: string; canExp
       <div className="mt-3 flex flex-wrap items-end gap-3">
         <div className="min-w-48 flex-1">
           <label htmlFor="att-q" className="text-sm font-medium">Search</label>
-          <input id="att-q" type="search" value={q} onChange={(e) => onSearch(e.target.value)} placeholder="Name, email, ticket code or order" className="mt-1 min-h-10 w-full rounded-sm border border-studio-border bg-white px-3 text-sm" />
+          <input id="att-q" type="search" value={q} onChange={(e) => onSearch(e.target.value)} placeholder="Name, email, ticket code or order" className="mt-1 min-h-10 w-full rounded-sm border border-studio-border bg-surface px-3 text-sm" />
         </div>
         <div role="group" aria-label="Ticket status" className="flex flex-wrap gap-1">
           {FILTERS.map(([v, label]) => (
-            <button key={v} type="button" aria-pressed={status === v} onClick={() => onFilter(v)} className={cn("min-h-10 rounded-sm border px-3 text-sm font-medium", status === v ? "border-ink bg-ink text-paper" : "border-studio-border bg-white hover:bg-studio-bg")}>{label}</button>
+            <button key={v} type="button" aria-pressed={status === v} onClick={() => onFilter(v)} className={cn("min-h-10 rounded-sm border px-3 text-sm font-medium", status === v ? "border-ink bg-ink text-paper" : "border-studio-border bg-surface hover:bg-studio-bg")}>{label}</button>
           ))}
         </div>
-        {canExport ? <a href={exportHref} className="inline-flex min-h-10 items-center rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand">Export CSV</a>
+        {canExport ? <a href={exportHref} className="inline-flex min-h-10 items-center rounded-sm border border-control px-3 text-sm font-medium hover:bg-sand">Export CSV</a>
           : <span className="inline-flex min-h-10 items-center rounded-sm border border-studio-border px-3 text-sm text-text-secondary" title="Only owners and managers can export">Export CSV (owners and managers)</span>}
       </div>
 
@@ -125,7 +125,7 @@ export function AttendeesTable({ eventId, canExport }: { eventId: string; canExp
           </table>
         </div>
       )}
-      {more ? <button type="button" onClick={() => void loadMore()} className="mt-3 min-h-10 rounded-sm border border-ink px-4 text-sm font-medium hover:bg-sand">Load more</button> : null}
+      {more ? <button type="button" onClick={() => void loadMore()} className="mt-3 min-h-10 rounded-sm border border-control px-4 text-sm font-medium hover:bg-sand">Load more</button> : null}
     </section>
   );
 }

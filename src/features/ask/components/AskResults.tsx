@@ -72,7 +72,7 @@ export function AskResults({ initial }: { initial: Reply }) {
             {chips.map((c) => (
               <li key={c.key}>
                 <button type="button" onClick={() => void apply(c.remove(data.filters))} disabled={busy} aria-label={`Remove filter: ${c.label}`}
-                  className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-ink bg-white px-3 text-sm font-medium hover:bg-sand disabled:opacity-60">
+                  className="inline-flex min-h-11 items-center gap-2 rounded-sm border border-control bg-surface px-3 text-sm font-medium hover:bg-sand disabled:opacity-60">
                   {c.label}
                   <svg aria-hidden viewBox="0 0 24 24" className="size-3.5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
                 </button>
@@ -95,7 +95,7 @@ export function AskResults({ initial }: { initial: Reply }) {
       {error ? <p role="alert" className="mt-2 text-sm font-medium text-danger">{error}</p> : null}
 
       {data.total === 0 ? (
-        <div className="mt-4 max-w-xl rounded-md border border-sand bg-white p-5">
+        <div className="mt-4 max-w-xl rounded-md border border-sand bg-surface p-5">
           {suggestion ? (
             <>
               <p className="text-lg">

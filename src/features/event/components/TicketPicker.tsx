@@ -66,7 +66,7 @@ export function TicketPicker({ slug, eventId, tiers, saleState, initialTier, ini
       saleState === "ended" ? "This event has ended." :
       saleState === "sold_out" ? "This event is sold out." : "Tickets are not on sale right now.";
     return (
-      <section aria-labelledby={`${groupId}-h`} className="rounded-md border border-sand bg-white p-5">
+      <section aria-labelledby={`${groupId}-h`} className="rounded-md border border-sand bg-surface p-5">
         <h2 id={`${groupId}-h`} className="text-xl">Tickets</h2>
         <p className="mt-3 font-medium">{text}</p>
         {tiers.length > 0 ? (
@@ -127,7 +127,7 @@ export function TicketPicker({ slug, eventId, tiers, saleState, initialTier, ini
   }
 
   return (
-    <section aria-labelledby={`${groupId}-h`} className="rounded-md border border-sand bg-white p-5">
+    <section aria-labelledby={`${groupId}-h`} className="rounded-md border border-sand bg-surface p-5">
       <h2 id={`${groupId}-h`} className="text-xl">Tickets</h2>
       <p className="mt-1 text-sm text-text-secondary">Prices include all fees. The total you see is the total you pay.</p>
 
@@ -142,7 +142,7 @@ export function TicketPicker({ slug, eventId, tiers, saleState, initialTier, ini
               key={t.id}
               className={cn(
                 "flex cursor-pointer items-start gap-3 rounded-md border p-3 transition-colors",
-                selected ? "border-ink bg-paper" : "border-sand bg-white",
+                selected ? "border-control bg-paper" : "border-sand bg-surface",
                 !can && "cursor-not-allowed opacity-70",
                 "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-lapis",
               )}
@@ -182,17 +182,17 @@ export function TicketPicker({ slug, eventId, tiers, saleState, initialTier, ini
             aria-label="One fewer ticket"
             disabled={q <= 1 || busy}
             onClick={() => { setQty(q - 1); setMessage(null); }}
-            className="grid size-11 place-items-center rounded-l-sm border border-ink text-xl disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-l-sm border border-control text-xl disabled:opacity-40"
           >
             <span aria-hidden>−</span>
           </button>
-          <output aria-live="polite" className="tabular grid h-11 min-w-12 place-items-center border-y border-ink px-3 font-semibold">{q}</output>
+          <output aria-live="polite" className="tabular grid h-11 min-w-12 place-items-center border-y border-control px-3 font-semibold">{q}</output>
           <button
             type="button"
             aria-label="One more ticket"
             disabled={q >= max || busy}
             onClick={() => { setQty(q + 1); setMessage(null); }}
-            className="grid size-11 place-items-center rounded-r-sm border border-ink text-xl disabled:opacity-40"
+            className="grid size-11 place-items-center rounded-r-sm border border-control text-xl disabled:opacity-40"
           >
             <span aria-hidden>+</span>
           </button>

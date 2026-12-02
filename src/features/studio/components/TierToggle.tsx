@@ -27,7 +27,7 @@ export function TierToggle({ eventId, tierId, name, active, canWrite }: { eventI
   return (
     <span className="flex items-center gap-2">
       <button type="button" role="switch" aria-checked={active} aria-label={`${name} on sale`} onClick={() => void flip()} disabled={busy}
-        className={cn("relative inline-flex h-6 w-11 items-center rounded-pill border border-ink transition-colors disabled:opacity-50", active ? "bg-ink" : "bg-white")}>
+        className={cn("relative inline-flex h-6 w-11 items-center rounded-pill border border-control transition-colors disabled:opacity-50", active ? "bg-ink" : "bg-surface")}>
         <span className={cn("inline-block size-4 rounded-pill transition-transform", active ? "translate-x-6 bg-paper" : "translate-x-1 bg-ink")} />
       </button>
       <span>{active ? "On" : "Off"}</span>

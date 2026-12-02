@@ -70,14 +70,14 @@ export function FilterPanel({ facets, nowIso, resultCount }: { facets: Facets; n
       <div>
         <label htmlFor={`${idPrefix}-q`} className="text-sm font-medium">Search</label>
         <input id={`${idPrefix}-q`} type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Artist, event or city" maxLength={80}
-          className="mt-1.5 min-h-11 w-full rounded-sm border border-sand bg-white px-3 text-base" />
+          className="mt-1.5 min-h-11 w-full rounded-sm border border-sand bg-surface px-3 text-base" />
       </div>
 
       <fieldset>
         <legend className="mb-2 text-sm font-medium">When</legend>
         <div className="flex flex-wrap gap-2">
           {PRESETS.map(([id, label]) => (
-            <button key={id} type="button" aria-pressed={preset === id} className={cn(chip, preset === id ? "border-ink bg-ink text-paper" : "border-sand bg-white hover:bg-sand")}
+            <button key={id} type="button" aria-pressed={preset === id} className={cn(chip, preset === id ? "border-ink bg-ink text-paper" : "border-sand bg-surface hover:bg-sand")}
               onClick={() => apply((p) => { const r = presetRange(id, now); p.delete("from"); p.delete("to"); if (r) { p.set("from", r.from); p.set("to", r.to); } })}>
               {label}
             </button>
@@ -85,10 +85,10 @@ export function FilterPanel({ facets, nowIso, resultCount }: { facets: Facets; n
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <label className="text-xs text-text-secondary">From
-            <input type="date" value={from ?? ""} onChange={(e) => apply((p) => (e.target.value ? p.set("from", e.target.value) : p.delete("from")))} className="mt-1 min-h-11 w-full rounded-sm border border-sand bg-white px-2 text-sm text-ink" />
+            <input type="date" value={from ?? ""} onChange={(e) => apply((p) => (e.target.value ? p.set("from", e.target.value) : p.delete("from")))} className="mt-1 min-h-11 w-full rounded-sm border border-sand bg-surface px-2 text-sm text-ink" />
           </label>
           <label className="text-xs text-text-secondary">To
-            <input type="date" value={to ?? ""} onChange={(e) => apply((p) => (e.target.value ? p.set("to", e.target.value) : p.delete("to")))} className="mt-1 min-h-11 w-full rounded-sm border border-sand bg-white px-2 text-sm text-ink" />
+            <input type="date" value={to ?? ""} onChange={(e) => apply((p) => (e.target.value ? p.set("to", e.target.value) : p.delete("to")))} className="mt-1 min-h-11 w-full rounded-sm border border-sand bg-surface px-2 text-sm text-ink" />
           </label>
         </div>
       </fieldset>
@@ -98,7 +98,7 @@ export function FilterPanel({ facets, nowIso, resultCount }: { facets: Facets; n
         <div className="flex flex-wrap gap-2">
           {CATEGORIES.map(([id, label]) => (
             <button key={id} type="button" aria-pressed={get("category").includes(id)} onClick={() => toggle("category", id)}
-              className={cn(chip, get("category").includes(id) ? "border-ink bg-ink text-paper" : "border-sand bg-white hover:bg-sand")}>{label}</button>
+              className={cn(chip, get("category").includes(id) ? "border-ink bg-ink text-paper" : "border-sand bg-surface hover:bg-sand")}>{label}</button>
           ))}
         </div>
       </fieldset>
@@ -109,7 +109,7 @@ export function FilterPanel({ facets, nowIso, resultCount }: { facets: Facets; n
           <div className="flex flex-wrap gap-2">
             {facets.cities.map((c) => (
               <button key={c} type="button" aria-pressed={get("city").includes(c)} onClick={() => toggle("city", c)}
-                className={cn(chip, get("city").includes(c) ? "border-ink bg-ink text-paper" : "border-sand bg-white hover:bg-sand")}>{c}</button>
+                className={cn(chip, get("city").includes(c) ? "border-ink bg-ink text-paper" : "border-sand bg-surface hover:bg-sand")}>{c}</button>
             ))}
           </div>
         </fieldset>
@@ -121,7 +121,7 @@ export function FilterPanel({ facets, nowIso, resultCount }: { facets: Facets; n
           <div className="flex flex-wrap gap-2">
             {facets.tags.map((t) => (
               <button key={t} type="button" aria-pressed={get("tag").includes(t)} onClick={() => toggle("tag", t)}
-                className={cn(chip, get("tag").includes(t) ? "border-ink bg-ink text-paper" : "border-sand bg-white hover:bg-sand")}>{t}</button>
+                className={cn(chip, get("tag").includes(t) ? "border-ink bg-ink text-paper" : "border-sand bg-surface hover:bg-sand")}>{t}</button>
             ))}
           </div>
         </fieldset>
@@ -144,7 +144,7 @@ export function FilterPanel({ facets, nowIso, resultCount }: { facets: Facets; n
 
       <div>
         <label htmlFor={`${idPrefix}-sort`} className="text-sm font-medium">Sort by</label>
-        <select id={`${idPrefix}-sort`} value={params.get("sort") ?? "soonest"} onChange={(e) => apply((p) => (e.target.value === "soonest" ? p.delete("sort") : p.set("sort", e.target.value)))} className="mt-1.5 min-h-11 w-full rounded-sm border border-sand bg-white px-3 text-base">
+        <select id={`${idPrefix}-sort`} value={params.get("sort") ?? "soonest"} onChange={(e) => apply((p) => (e.target.value === "soonest" ? p.delete("sort") : p.set("sort", e.target.value)))} className="mt-1.5 min-h-11 w-full rounded-sm border border-sand bg-surface px-3 text-base">
           {SORTS.map(([id, l]) => <option key={id} value={id}>{l}</option>)}
         </select>
       </div>

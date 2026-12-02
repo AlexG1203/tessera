@@ -127,16 +127,16 @@ export function PlanView({ initial, signedIn }: { initial: PlanData; signedIn: b
       <p className="mt-1 text-text-secondary"><Link className="underline underline-offset-4" href={`/events/${data.event.slug}`}>{data.event.title}</Link> · {formatEventWhen(data.event.starts_at, data.event.ends_at)}</p>
 
       {live ? (
-        <div className={cn("mt-5 flex items-baseline justify-between gap-3 rounded-md border bg-white px-4 py-3", secs > 0 && secs <= 120 ? "border-warning" : "border-sand")}>
+        <div className={cn("mt-5 flex items-baseline justify-between gap-3 rounded-md border bg-surface px-4 py-3", secs > 0 && secs <= 120 ? "border-warning" : "border-sand")}>
           <span className="text-sm text-text-secondary">{waiting ? "Waiting for payments to finish" : "Seats are held for"}</span>
           <span aria-hidden className={cn("tabular text-2xl font-semibold", secs > 0 && secs <= 120 && "text-warning")}>{mm}:{ss}</span>
           <span className="sr-only" role="timer">{waiting ? "Waiting for payments to finish" : `${Math.floor(secs / 60)} minutes ${secs % 60} seconds left`}</span>
         </div>
       ) : (
-        <p role="status" className="mt-5 rounded-md border border-sand bg-white p-4">{PLAN_NOTE[data.plan.status] ?? "This plan has ended."}</p>
+        <p role="status" className="mt-5 rounded-md border border-sand bg-surface p-4">{PLAN_NOTE[data.plan.status] ?? "This plan has ended."}</p>
       )}
 
-      <ul className="mt-5 divide-y divide-sand rounded-md border border-sand bg-white" aria-label="Seats">
+      <ul className="mt-5 divide-y divide-sand rounded-md border border-sand bg-surface" aria-label="Seats">
         {data.seats.map((s) => {
           const muted = ["released", "removed", "declined"].includes(s.status);
           const you = s.is_mine;
@@ -180,11 +180,11 @@ export function PlanView({ initial, signedIn }: { initial: PlanData; signedIn: b
       <p className="mt-4 text-sm text-text-secondary">Price per seat <Money cents={data.tier.all_in_cents} className="font-medium" /> (fees included). {live ? `${data.seats.filter((s) => ["invited", "claimed", "paying", "payment_failed"].includes(s.status)).length} seats are still held.` : ""}</p>
 
       {live ? (
-        <section aria-labelledby="inv-h" className="mt-8 rounded-md border border-sand bg-white p-4">
+        <section aria-labelledby="inv-h" className="mt-8 rounded-md border border-sand bg-surface p-4">
           <h2 id="inv-h" className="text-lg">Invite your crew</h2>
           <p className="mt-1 text-sm text-text-secondary">Anyone with this link can take a free seat while the timer runs.</p>
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <input readOnly aria-label="Plan link" value={`${origin}/plans/${planId}`} onFocus={(e) => e.currentTarget.select()} className="min-h-11 min-w-0 flex-1 rounded-sm border border-ink bg-paper px-3 text-sm" />
+            <input readOnly aria-label="Plan link" value={`${origin}/plans/${planId}`} onFocus={(e) => e.currentTarget.select()} className="min-h-11 min-w-0 flex-1 rounded-sm border border-control bg-paper px-3 text-sm" />
             <Button variant="secondary" onClick={() => { void navigator.clipboard?.writeText(`${origin}/plans/${planId}`).then(() => setMessage("Link copied."), () => setMessage("Select the link and copy it.")); }}>Copy link</Button>
           </div>
         </section>
@@ -194,7 +194,7 @@ export function PlanView({ initial, signedIn }: { initial: PlanData; signedIn: b
         <section aria-label="Host controls" className="mt-4 flex flex-wrap gap-3">
           {data.plan.can_extend ? <Button variant="secondary" disabled={busy !== null} onClick={() => void act("extend", `/api/plans/${planId}/extend`)}>{busy === "extend" ? "Extending…" : "Extend by 10 minutes"}</Button> : null}
           {data.plan.can_cancel ? (confirmCancel ? (
-            <span role="alertdialog" aria-label="Cancel the plan" className="flex flex-wrap items-center gap-2 rounded-md border border-danger bg-white p-3 text-sm">
+            <span role="alertdialog" aria-label="Cancel the plan" className="flex flex-wrap items-center gap-2 rounded-md border border-danger bg-surface p-3 text-sm">
               Unpaid seats will be released. Seats already paid keep their tickets.
               <Button variant="destructive" density="dense" disabled={busy !== null} onClick={() => void act("cancel", `/api/plans/${planId}/cancel`)}>Cancel plan</Button>
               <Button variant="tertiary" density="dense" onClick={() => setConfirmCancel(false)}>Keep it</Button>

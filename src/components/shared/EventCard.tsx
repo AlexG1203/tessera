@@ -23,7 +23,7 @@ export function EventCard({ event, reasons, now, priority, variant = "standard",
 }) {
   const few = !event.soldOut && event.cheapestTierLeft !== null && event.cheapestTierLeft <= 25;
   return (
-    <article className={cn("group relative flex flex-col overflow-hidden rounded-md border border-sand bg-white", variant === "featured" && "md:flex-row", className)}>
+    <article className={cn("group relative flex flex-col overflow-hidden rounded-md border border-sand bg-surface", variant === "featured" && "md:flex-row", className)}>
       <div className={cn("overflow-hidden", variant === "featured" ? "md:w-3/5" : "")}>
         <CoverImage title={event.title} src={event.coverUrl} priority={priority} className={cn("w-full transition-transform duration-200 ease-out group-hover:scale-[1.03]", variant === "compact" ? "aspect-[16/7]" : variant === "featured" ? "aspect-[16/10] md:aspect-auto md:h-full md:min-h-80" : "aspect-[4/3]")} />
       </div>
@@ -61,7 +61,7 @@ export function EventCard({ event, reasons, now, priority, variant = "standard",
 
 export function EventCardSkeleton({ className }: { className?: string }) {
   return (
-    <div aria-hidden className={cn("overflow-hidden rounded-md border border-sand bg-white", className)}>
+    <div aria-hidden className={cn("overflow-hidden rounded-md border border-sand bg-surface", className)}>
       <div className="aspect-[4/3] animate-pulse bg-sand" />
       <div className="space-y-3 p-4">
         <div className="h-3 w-1/3 animate-pulse rounded-sm bg-sand" />

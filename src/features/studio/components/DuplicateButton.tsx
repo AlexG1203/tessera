@@ -25,7 +25,7 @@ export function DuplicateButton({ eventId, orgId }: { eventId: string; orgId: st
   return (
     <span className="flex items-center gap-2">
       <button type="button" onClick={() => void duplicate()} disabled={busy} aria-busy={busy}
-        className="min-h-10 rounded-sm border border-ink px-3 text-sm font-medium hover:bg-sand disabled:opacity-50">
+        className="min-h-10 rounded-sm border border-control px-3 text-sm font-medium hover:bg-sand disabled:opacity-50">
         {busy ? "Duplicating…" : "Duplicate"}
       </button>
       {error ? <span role="alert" className="text-xs font-medium text-danger">{error}</span> : null}

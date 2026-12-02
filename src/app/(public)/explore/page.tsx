@@ -16,7 +16,7 @@ async function ExploreBody({ searchParams }: { searchParams: PageProps<"/explore
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[18rem_1fr]">
       <aside aria-label="Filters" className="lg:sticky lg:top-6 lg:self-start">
-        <details className="rounded-md border border-sand bg-white p-4 lg:hidden" >
+        <details className="rounded-md border border-sand bg-surface p-4 lg:hidden" >
           <summary className="min-h-11 cursor-pointer content-center font-medium">Filters</summary>
           <div className="mt-4"><Suspense fallback={null}><FilterPanel facets={facets} nowIso={now.toISOString()} /></Suspense></div>
         </details>

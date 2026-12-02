@@ -109,11 +109,11 @@ export function DoorConsole({ eventId, eventTitle, role, initial, demoOpen }: { 
       <header className="border-b border-sand p-4">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0"><h1 className="truncate text-xl">{eventTitle}</h1><p className="text-sm text-text-secondary">{role === "lead" ? "Door lead" : "Scanner"}</p></div>
-          <label className="text-xs"><span className="sr-only">Gate</span><input aria-label="Gate" value={gate} onChange={(e) => setGate(e.target.value.slice(0, 20))} className="w-20 rounded-sm border border-ink bg-white px-2 py-1 text-sm" /></label>
+          <label className="text-xs"><span className="sr-only">Gate</span><input aria-label="Gate" value={gate} onChange={(e) => setGate(e.target.value.slice(0, 20))} className="w-20 rounded-sm border border-control bg-surface px-2 py-1 text-sm" /></label>
         </div>
         <div className="mt-3" aria-live="polite">
           <p className="tabular text-sm font-semibold">{occ.entered.toLocaleString("en")}{occ.capacity ? ` / ${occ.capacity.toLocaleString("en")}` : ""} inside</p>
-          <div className="mt-1 h-2 rounded-pill bg-sand" role="progressbar" aria-label="Occupancy" aria-valuemin={0} aria-valuemax={occ.capacity ?? undefined} aria-valuenow={occ.entered}><div className={cn("h-2 rounded-pill", pct >= 95 ? "bg-warning" : "bg-ink")} style={{ width: `${pct}%` }} /></div>
+          <div className="mt-1 h-2 rounded-pill bg-sand" role="progressbar" aria-label="Occupancy" aria-valuemin={0} aria-valuemax={occ.capacity ?? undefined} aria-valuenow={occ.entered}><div className={cn("h-2 rounded-pill", pct >= 95 ? "bg-warning" : "bg-terracotta")} style={{ width: `${pct}%` }} /></div>
         </div>
         {demoOpen ? <p className="mt-2 inline-block rounded-pill border border-warning px-2 py-0.5 text-xs font-semibold text-warning">Demo: entry window check disabled</p> : null}
       </header>
@@ -121,7 +121,7 @@ export function DoorConsole({ eventId, eventTitle, role, initial, demoOpen }: { 
 
       <div role="tablist" aria-label="Door" className="grid grid-cols-2 border-b border-sand">
         {(["scan", "lookup"] as const).map((t) => (
-          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("min-h-12 text-base font-medium", tab === t ? "border-b-2 border-ink" : "text-text-secondary")}>{t === "scan" ? "Scan" : "Lookup"}</button>
+          <button key={t} role="tab" aria-selected={tab === t} onClick={() => setTab(t)} className={cn("min-h-12 text-base font-medium", tab === t ? "border-b-2 border-control" : "text-text-secondary")}>{t === "scan" ? "Scan" : "Lookup"}</button>
         ))}
       </div>
 
@@ -133,7 +133,7 @@ export function DoorConsole({ eventId, eventTitle, role, initial, demoOpen }: { 
             <p className="text-sm text-text-secondary">Or paste the code from the guest&apos;s ticket.</p>
             <label htmlFor="tok" className="text-sm font-medium">Ticket code</label>
             <textarea id="tok" ref={input} rows={4} value={token} onChange={(e) => setToken(e.target.value)} spellCheck={false} autoComplete="off" autoCapitalize="off"
-              className="w-full rounded-sm border border-ink bg-white p-3 font-mono text-xs" />
+              className="w-full rounded-sm border border-control bg-surface p-3 font-mono text-xs" />
             {message ? <p role="alert" className="text-sm font-medium text-danger">{message}</p> : null}
             <button type="submit" disabled={busy || !token.trim() || offline} className="min-h-14 w-full rounded-sm bg-terracotta text-lg font-semibold text-on-primary disabled:opacity-50">{busy ? "Checking…" : "Check ticket"}</button>
           </form>
@@ -183,14 +183,14 @@ function Lookup({ eventId, gate, onResult }: { eventId: string; gate: string; on
   return (
     <div className="space-y-3">
       <label htmlFor="lk" className="text-sm font-medium">Guest name or ticket code</label>
-      <input id="lk" type="search" value={q} onChange={(e) => onChange(e.target.value)} autoComplete="off" className="min-h-12 w-full rounded-sm border border-ink bg-white px-3 text-base" />
+      <input id="lk" type="search" value={q} onChange={(e) => onChange(e.target.value)} autoComplete="off" className="min-h-12 w-full rounded-sm border border-control bg-surface px-3 text-base" />
       {hits === null ? <p className="text-sm text-text-secondary">Type at least 2 characters.</p> : hits.length === 0 ? <p className="text-sm">No guest found.</p> : (
-        <ul className="divide-y divide-sand rounded-sm border border-sand bg-white">
+        <ul className="divide-y divide-sand rounded-sm border border-sand bg-surface">
           {hits.map((h) => (
             <li key={h.ticket_id} className="flex items-center justify-between gap-3 p-3">
               <span className="min-w-0"><span className="block font-medium">{h.holder}</span><span className="block text-sm text-text-secondary">{h.tier} · <span className="tabular">{h.code}</span></span>
                 <span className="block text-sm">{h.entered_at ? `Entered ${time(h.entered_at)}` : h.status === "valid" ? "Not yet in" : h.status}</span></span>
-              {h.can_manual ? <button type="button" onClick={() => setManual(h)} className="min-h-11 shrink-0 rounded-sm border border-ink px-3 text-sm font-medium">Let in</button> : null}
+              {h.can_manual ? <button type="button" onClick={() => setManual(h)} className="min-h-11 shrink-0 rounded-sm border border-control px-3 text-sm font-medium">Let in</button> : null}
             </li>
           ))}
         </ul>
@@ -200,11 +200,11 @@ function Lookup({ eventId, gate, onResult }: { eventId: string; gate: string; on
           <div className="w-full max-w-md rounded-t-md bg-paper p-5 sm:rounded-md">
             <h2 id="mh" className="text-xl">Let {manual.holder} in</h2>
             <p className="mt-1 text-sm text-text-secondary">No code was scanned. Say why; this is recorded under your name.</p>
-            <div className="mt-3 flex flex-wrap gap-2">{["Phone not working", "Screenshot at limit", "Other"].map((r) => <button key={r} type="button" onClick={() => setReason(r === "Other" ? "" : r)} className="min-h-10 rounded-sm border border-sand bg-white px-3 text-sm">{r}</button>)}</div>
+            <div className="mt-3 flex flex-wrap gap-2">{["Phone not working", "Screenshot at limit", "Other"].map((r) => <button key={r} type="button" onClick={() => setReason(r === "Other" ? "" : r)} className="min-h-10 rounded-sm border border-sand bg-surface px-3 text-sm">{r}</button>)}</div>
             <label htmlFor="rs" className="mt-3 block text-sm font-medium">Reason</label>
-            <input id="rs" value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-11 w-full rounded-sm border border-ink bg-white px-3" />
+            <input id="rs" value={reason} onChange={(e) => setReason(e.target.value)} className="min-h-11 w-full rounded-sm border border-control bg-surface px-3" />
             {err ? <p role="alert" className="mt-2 text-sm font-medium text-danger">{err}</p> : null}
-            <div className="mt-4 flex gap-2"><button type="button" onClick={() => void admit()} disabled={reason.trim().length < 3} className="min-h-12 flex-1 rounded-sm bg-terracotta font-semibold text-on-primary disabled:opacity-50">Let in</button><button type="button" onClick={() => { setManual(null); setReason(""); }} className="min-h-12 rounded-sm border border-ink px-4">Cancel</button></div>
+            <div className="mt-4 flex gap-2"><button type="button" onClick={() => void admit()} disabled={reason.trim().length < 3} className="min-h-12 flex-1 rounded-sm bg-terracotta font-semibold text-on-primary disabled:opacity-50">Let in</button><button type="button" onClick={() => { setManual(null); setReason(""); }} className="min-h-12 rounded-sm border border-control px-4">Cancel</button></div>
           </div>
         </div>
       ) : null}

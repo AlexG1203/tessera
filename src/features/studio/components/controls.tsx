@@ -3,7 +3,7 @@
 import { useId } from "react";
 import { cn } from "@/lib/utils";
 
-const base = "min-h-10 w-full rounded-sm border bg-white px-3 text-sm text-ink disabled:bg-studio-bg disabled:text-text-secondary";
+const base = "min-h-10 w-full rounded-sm border bg-surface px-3 text-sm text-ink disabled:bg-studio-bg disabled:text-text-secondary";
 
 interface Common { label: string; error?: string; hint?: string; disabled?: boolean }
 

@@ -29,7 +29,7 @@ function Ended({ slug, href }: { slug: string; href?: string }) {
 function Summary({ title, when, where, qtyLine, subtotal, fees, total }: { title: string; when: string; where: string; qtyLine: string; subtotal: number; fees: number; total: number }) {
   return (
     <aside aria-labelledby="sum-h" className="lg:order-last">
-      <div className="rounded-md border border-sand bg-white p-5">
+      <div className="rounded-md border border-sand bg-surface p-5">
         <h2 id="sum-h" className="text-xl">Order summary</h2>
         <p className="mt-3 font-display text-lg font-medium leading-snug">{title}</p>
         <p className="text-sm text-text-secondary">{when}</p>

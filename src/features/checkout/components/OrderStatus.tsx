@@ -150,7 +150,7 @@ export function OrderStatus({ initial }: { initial: OrderView }) {
         {good ? (
           <div className="mt-8">
             <h2 className="text-xl">Your tickets</h2>
-            <ul className="mt-3 divide-y divide-sand rounded-md border border-sand bg-white">
+            <ul className="mt-3 divide-y divide-sand rounded-md border border-sand bg-surface">
               {view.tickets.map((t) => (
                 <li key={t.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3">
                   <span>
@@ -174,14 +174,14 @@ export function OrderStatus({ initial }: { initial: OrderView }) {
         ) : null}
 
         {(state === "expired" || state === "abandoned" || state === "refunded" || state === "refund_in_progress") && view.event.status !== "cancelled" ? (
-          <Link href={eventHref} className="mt-6 inline-flex min-h-11 items-center rounded-sm border border-ink px-4 font-medium hover:bg-sand">
+          <Link href={eventHref} className="mt-6 inline-flex min-h-11 items-center rounded-sm border border-control px-4 font-medium hover:bg-sand">
             Choose tickets again
           </Link>
         ) : null}
       </section>
 
       <aside aria-labelledby="order-h">
-        <div className={cn("rounded-md border bg-white p-5", good ? "border-success" : "border-sand")}>
+        <div className={cn("rounded-md border bg-surface p-5", good ? "border-success" : "border-sand")}>
           <h2 id="order-h" className="text-xl">Order</h2>
           <p className="mt-3 font-display text-lg font-medium leading-snug">{view.event.title}</p>
           <p className="text-sm text-text-secondary">{formatEventWhen(view.event.starts_at, view.event.ends_at, new Date(view.server_now))}</p>

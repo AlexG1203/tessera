@@ -33,7 +33,7 @@ export function StudioNav({ orgs, showAnalytics = false }: { orgs: Org[]; showAn
           <div className="min-w-0 flex-1">
             <label htmlFor={selectId} className="sr-only">Organization</label>
             <select id={selectId} value={current.id} onChange={(e) => router.push(`${path === "/studio/analytics" ? path : "/studio"}?org=${e.target.value}`)}
-              className="min-h-9 w-full rounded-sm border border-studio-border bg-white px-2 text-sm">
+              className="min-h-9 w-full rounded-sm border border-studio-border bg-surface px-2 text-sm">
               {orgs.map((o) => <option key={o.id} value={o.id}>{o.name}</option>)}
             </select>
           </div>

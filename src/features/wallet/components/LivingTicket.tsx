@@ -84,7 +84,7 @@ export function LivingTicket({ ticketId, code, initialStatus }: { ticketId: stri
 
   if (gone) {
     return (
-      <div className="rounded-md border border-sand bg-white p-6 text-center">
+      <div className="rounded-md border border-sand bg-surface p-6 text-center">
         <p className="mb-3"><StatusBadge status={gone.status === "event_cancelled" ? "cancelled" : gone.status} /></p>
         <p className="font-medium">{WHY[gone.status] ?? "This ticket can no longer be used for entry."}</p>
         <p className="tabular mt-4 text-sm text-text-secondary">{code}</p>
@@ -93,7 +93,7 @@ export function LivingTicket({ ticketId, code, initialStatus }: { ticketId: stri
   }
 
   return (
-    <div className="rounded-md border border-sand bg-white p-6">
+    <div className="rounded-md border border-sand bg-surface p-6">
       <div className="relative mx-auto aspect-square w-full max-w-[22rem]">
         {token ? (
           <QrCode value={token.token} label="Entry QR code. Show this to the door staff." className={`size-full ${stale ? "blur-md" : ""}`} />
@@ -102,7 +102,7 @@ export function LivingTicket({ ticketId, code, initialStatus }: { ticketId: stri
         )}
         {stale ? (
           <div className="absolute inset-0 grid place-items-center p-4 text-center">
-            <p role="status" className="rounded-sm bg-white/95 px-3 py-2 text-sm font-medium shadow-pop">Connect to refresh your code</p>
+            <p role="status" className="rounded-sm bg-surface/95 px-3 py-2 text-sm font-medium shadow-pop">Connect to refresh your code</p>
           </div>
         ) : null}
       </div>

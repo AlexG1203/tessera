@@ -12,7 +12,7 @@ export type { MapEvent } from "./map-spots";
 /** A plain dot (Leaflet's default image markers break under bundlers, and a dot needs no extra request). It shows the list number, or the count when several events share it. */
 const dot = (label: string) => L.divIcon({
   className: "",
-  html: `<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:9999px;background:#1c1a17;color:#f6f2ea;font:600 13px system-ui;border:2px solid #f6f2ea">${label}</span>`,
+  html: `<span style="display:grid;place-items:center;width:30px;height:30px;border-radius:9999px;background:#ff7ad9;color:#0a0a0c;font:700 13px system-ui;border:2px solid #0a0a0c;box-shadow:0 0 14px rgba(255,122,217,.55)">${label}</span>`,
   iconSize: [30, 30], iconAnchor: [15, 15], popupAnchor: [0, -15],
 });
 

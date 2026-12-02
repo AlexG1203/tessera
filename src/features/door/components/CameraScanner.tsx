@@ -100,7 +100,7 @@ export function CameraScanner({ onToken, resultOpen, disabled }: { onToken: (tok
   return (
     <div className="space-y-3">
       {running ? (
-        <div className="relative overflow-hidden rounded-md border border-ink bg-black">
+        <div className="relative overflow-hidden rounded-md border border-control bg-black">
           <video ref={video} playsInline muted aria-label="Camera view" className="aspect-square w-full object-cover" />
           <div aria-hidden className="pointer-events-none absolute inset-8 rounded-md border-2 border-white/80" />
           <p role="status" className="absolute inset-x-0 bottom-0 bg-black/60 px-3 py-2 text-center text-sm text-white">
@@ -110,7 +110,7 @@ export function CameraScanner({ onToken, resultOpen, disabled }: { onToken: (tok
       ) : null}
       {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
       <button type="button" onClick={() => { gate.current = initialGate(); setRunning((r) => !r); }} aria-pressed={running}
-        className="min-h-14 w-full rounded-sm border-2 border-ink text-lg font-semibold">{running ? "Turn the camera off" : "Scan with the camera"}</button>
+        className="min-h-14 w-full rounded-sm border-2 border-control text-lg font-semibold">{running ? "Turn the camera off" : "Scan with the camera"}</button>
     </div>
   );
 }

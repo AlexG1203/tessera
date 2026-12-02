@@ -7,7 +7,7 @@ import { PEOPLE } from "@/lib/demo/people";
 export function DemoAccounts({ password }: { password: string }) {
   const rows = PEOPLE.filter((p) => !p.admin);
   return (
-    <details className="rounded-sm border border-sand bg-white p-3 text-sm">
+    <details className="rounded-sm border border-sand bg-surface p-3 text-sm">
       <summary className="cursor-pointer font-medium text-ink">Demo accounts (prototype only)</summary>
       <p className="mt-2 text-text-secondary">
         Fictional people in a demo database. Password for all: <code className="font-mono text-ink">{password}</code>

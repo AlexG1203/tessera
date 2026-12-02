@@ -165,7 +165,7 @@ export function PaymentForm({ prepare, totalCents, expiredHref, onSubmitted, pro
         hint="Prototype: no real card is ever charged."
         disabled={busy}
       />
-      <details className="rounded-md border border-sand bg-white px-3 py-2 text-sm">
+      <details className="rounded-md border border-sand bg-surface px-3 py-2 text-sm">
         <summary className="min-h-9 cursor-pointer content-center font-medium">Test cards</summary>
         <ul className="mt-2 space-y-1">
           {Object.entries(TEST_CARDS).map(([num, c]) => (

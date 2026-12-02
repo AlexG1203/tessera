@@ -62,9 +62,9 @@ export async function ResultsGrid({ searchParams, now, mapEnabled = false }: { s
 
       {pageCount > 1 ? (
         <nav aria-label="Pages" className="mt-10 flex items-center justify-between gap-4">
-          {page > 1 ? <Link className="min-h-11 content-center rounded-sm border border-ink px-4 font-medium hover:bg-sand" href={pageHref(page - 1)}>Previous</Link> : <span />}
+          {page > 1 ? <Link className="min-h-11 content-center rounded-sm border border-control px-4 font-medium hover:bg-sand" href={pageHref(page - 1)}>Previous</Link> : <span />}
           <span className="text-sm text-text-secondary">Page {page} of {pageCount}</span>
-          {page < pageCount ? <Link className="min-h-11 content-center rounded-sm border border-ink px-4 font-medium hover:bg-sand" href={pageHref(page + 1)}>Next</Link> : <span />}
+          {page < pageCount ? <Link className="min-h-11 content-center rounded-sm border border-control px-4 font-medium hover:bg-sand" href={pageHref(page + 1)}>Next</Link> : <span />}
         </nav>
       ) : null}
     </section>
@@ -91,7 +91,7 @@ function EmptyResults({ filters }: { filters: EventFilters }) {
     : { label: "Clear all filters", drop: null };
   const next = action.drop === null ? "/explore" : (() => { const qs = filtersToSearchParams({ ...filters, ...action.drop, page: 1 }).toString(); return qs ? `/explore?${qs}` : "/explore"; })();
   return (
-    <div className="mt-8 rounded-md border border-sand bg-white p-8 text-center">
+    <div className="mt-8 rounded-md border border-sand bg-surface p-8 text-center">
       <p className="text-lg">No events match those filters.</p>
       <p className="mt-1 text-sm text-text-secondary">Try widening your search.</p>
       <Link href={next} className="mt-5 inline-flex min-h-11 items-center rounded-sm bg-terracotta px-4 font-medium text-on-primary hover:brightness-95">{action.label}</Link>
@@ -103,7 +103,7 @@ export function ResultsSkeleton() {
   return (
     <div aria-hidden className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
       {Array.from({ length: 6 }, (_, i) => (
-        <div key={i} className="overflow-hidden rounded-md border border-sand bg-white">
+        <div key={i} className="overflow-hidden rounded-md border border-sand bg-surface">
           <div className="aspect-[4/3] animate-pulse bg-sand" />
           <div className="space-y-3 p-4">
             <div className="h-3 w-1/3 animate-pulse rounded-sm bg-sand" />

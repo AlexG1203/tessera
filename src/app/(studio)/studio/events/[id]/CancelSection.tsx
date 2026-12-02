@@ -16,7 +16,7 @@ export async function CancelSection({ userId, eventId, title, status, canWrite }
           <>
             <p className="mt-2"><strong className="tabular">{p.sent}</strong> of <strong className="tabular">{p.total}</strong> refunds sent (<Money cents={p.refunded_cents} /> of <Money cents={p.total_cents} />).</p>
             <div className="mt-2 h-2 rounded-pill bg-studio-bg" role="progressbar" aria-label="Refunds sent" aria-valuemin={0} aria-valuemax={p.total} aria-valuenow={p.sent}>
-              <div className="h-2 rounded-pill bg-ink" style={{ width: `${(p.sent / p.total) * 100}%` }} />
+              <div className="h-2 rounded-pill bg-terracotta" style={{ width: `${(p.sent / p.total) * 100}%` }} />
             </div>
             {p.waiting > 0 ? <p className="mt-2 text-text-secondary">{p.waiting} {p.waiting === 1 ? "refund is" : "refunds are"} waiting to be sent. They are retried automatically.</p> : null}
             {p.needs_manual > 0 ? <p role="alert" className="mt-2 font-medium text-danger">{p.needs_manual} {p.needs_manual === 1 ? "refund needs" : "refunds need"} manual handling: the payment provider could not complete {p.needs_manual === 1 ? "it" : "them"}.</p> : null}

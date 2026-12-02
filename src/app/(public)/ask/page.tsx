@@ -19,7 +19,7 @@ async function AskBody({ searchParams }: { searchParams: PageProps<"/ask">["sear
         <ul className="mt-3 flex flex-col gap-2" aria-label="Example questions">
           {ASK_EXAMPLES.map((ex) => (
             <li key={ex}>
-              <a href={`/ask?q=${encodeURIComponent(ex)}`} className="inline-flex min-h-11 items-center rounded-sm border border-sand bg-white px-3 text-sm hover:bg-sand">{ex}</a>
+              <a href={`/ask?q=${encodeURIComponent(ex)}`} className="inline-flex min-h-11 items-center rounded-sm border border-sand bg-surface px-3 text-sm hover:bg-sand">{ex}</a>
             </li>
           ))}
         </ul>

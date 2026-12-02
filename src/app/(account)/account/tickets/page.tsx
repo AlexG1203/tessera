@@ -17,7 +17,7 @@ function Group({ title, tickets, now }: { title: string; tickets: TicketDTO[]; n
       <h2 className="text-xl">{title}</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {tickets.map((t) => (
-          <li key={t.id} className="relative rounded-md border border-sand bg-white p-4">
+          <li key={t.id} className="relative rounded-md border border-sand bg-surface p-4">
             <p className="mb-2"><StatusBadge status={t.event.status === "cancelled" ? "cancelled" : t.status} /></p>
             <h3 className="font-display text-xl font-medium leading-tight">
               <Link href={`/account/tickets/${t.id}`} className="after:absolute after:inset-0">{t.event.title}</Link>

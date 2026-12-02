@@ -13,7 +13,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       {isProduction ? null : (
-        <div className="border-b border-sand bg-sand/60 px-4 py-1.5 text-center text-xs text-ink">
+        <div className="border-b border-sand bg-raised px-4 py-1.5 text-center text-xs text-text-secondary">
           Prototype · fictional events and data · <DemoChip className="align-middle">Demo</DemoChip>
         </div>
       )}

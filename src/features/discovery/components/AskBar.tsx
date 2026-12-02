@@ -25,7 +25,7 @@ export function AskBar({ size = "full", defaultValue = "", autoFocus = false }: 
         <input
           id={id} type="search" value={value} onChange={(e) => setValue(e.target.value)} maxLength={200} autoFocus={autoFocus}
           placeholder="e.g. jazz in Sibiu this month" autoComplete="off" enterKeyHint="search"
-          className="min-h-12 min-w-0 flex-1 rounded-sm border border-ink bg-white px-4 text-base"
+          className="min-h-12 min-w-0 flex-1 rounded-sm border border-control bg-surface px-4 text-base"
         />
         <button type="submit" disabled={!value.trim()} className="min-h-12 shrink-0 rounded-sm bg-terracotta px-5 font-medium text-on-primary hover:brightness-95 disabled:cursor-not-allowed disabled:bg-sand disabled:text-text-secondary">Ask</button>
       </div>
@@ -33,7 +33,7 @@ export function AskBar({ size = "full", defaultValue = "", autoFocus = false }: 
         <ul className="flex flex-wrap gap-2" aria-label="Example questions">
           {ASK_EXAMPLES.slice(0, 3).map((ex) => (
             <li key={ex}>
-              <button type="button" onClick={() => { setValue(ex); router.push(`/ask?q=${encodeURIComponent(ex)}`); }} className="min-h-11 rounded-sm border border-sand bg-white px-3 text-left text-sm hover:bg-sand">{ex}</button>
+              <button type="button" onClick={() => { setValue(ex); router.push(`/ask?q=${encodeURIComponent(ex)}`); }} className="min-h-11 rounded-sm border border-sand bg-surface px-3 text-left text-sm hover:bg-sand">{ex}</button>
             </li>
           ))}
         </ul>

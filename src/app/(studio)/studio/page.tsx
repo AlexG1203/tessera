@@ -37,7 +37,7 @@ async function OverviewBody({ searchParams }: { searchParams: PageProps<"/studio
   return (
     <>
       {alerts.needs_manual > 0 ? (
-        <p role="alert" className="mb-4 rounded-md border border-warning bg-white p-3 text-sm font-medium">
+        <p role="alert" className="mb-4 rounded-md border border-warning bg-surface p-3 text-sm font-medium">
           {alerts.needs_manual} {alerts.needs_manual === 1 ? "refund needs" : "refunds need"} manual handling.
         </p>
       ) : null}
@@ -57,7 +57,7 @@ async function OverviewBody({ searchParams }: { searchParams: PageProps<"/studio
             <p className="mt-2 font-medium">{o.pace.title}</p>
             <p className="tabular mt-1 text-2xl font-semibold">{o.pace.sold.toLocaleString("en")} of {o.pace.capacity_active.toLocaleString("en")} sold</p>
             <div className="mt-2 h-2 rounded-pill bg-studio-bg" role="progressbar" aria-label="Sold" aria-valuemin={0} aria-valuemax={o.pace.capacity_active} aria-valuenow={o.pace.sold}>
-              <div className="h-2 rounded-pill bg-ink" style={{ width: `${Math.min(100, (o.pace.sold / Math.max(1, o.pace.capacity_active)) * 100)}%` }} />
+              <div className="h-2 rounded-pill bg-terracotta" style={{ width: `${Math.min(100, (o.pace.sold / Math.max(1, o.pace.capacity_active)) * 100)}%` }} />
             </div>
             <p className="mt-3 text-sm">
               <span className={cn("mr-2 rounded-pill px-2 py-0.5 text-xs font-semibold", o.pace.state === "behind" ? "bg-warning text-on-primary" : o.pace.state === "ahead" ? "bg-success text-on-primary" : "bg-sand")}>
