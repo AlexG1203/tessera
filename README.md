@@ -56,7 +56,14 @@ Seven extra features are built, each behind its own flag in `.env.local` (defaul
 
 `bash scripts/check-all.sh` and the browser tests run with all of them on.
 
-## Share it with anyone (a public link in 3 minutes)
+## Share it with anyone
+
+Two ways, from fastest to most durable:
+
+- **A permanent link (Vercel + a free Supabase project):** `docs/publicare-vercel.md` (in Romanian), about 15 minutes. The link works with your laptop closed. `npm run predeploy -- --demo` checks the settings first.
+- **A temporary link from your laptop (a free tunnel):** below, 3 minutes, no accounts.
+
+### A temporary link in 3 minutes
 
 The app runs on your computer; a free tunnel gives it a public `https` address that anyone can open in a browser. No account, no card, nothing is deployed, and the link stops working when you close the window.
 

@@ -47,6 +47,35 @@ describe("environment rules", () => {
     expect(errors({ ...good, QR_SIGNING_KID: "k9" })).toContain("QR_SIGNING_KID");
     expect(errors({ ...good, QR_PUBLIC_KEYS_JSON: "{nope" })).toContain("QR_PUBLIC_KEYS_JSON");
   });
+  describe("a PUBLIC DEMO (APP_ENV=demo)", () => {
+    const demoEnv = { ...good, APP_ENV: "demo", PAYMENT_PROVIDER: "mock", ASK_MODE: "rules", STRIPE_SECRET_KEY: undefined, STRIPE_WEBHOOK_SECRET: undefined, NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: undefined, ANTHROPIC_API_KEY: undefined };
+    const demoErrors = (e: Record<string, string | undefined>) => checkEnv(e, { production: false, demo: true }).filter((f) => f.level === "error").map((f) => f.name);
+
+    it("allows what a demo is for: simulated payments and rules-mode Ask", () => { expect(demoErrors(demoEnv)).toEqual([]); });
+    it("must say it is a demo: APP_ENV has to be demo (that is what shows the fictional-data banner and enables the simulated payments)", () => {
+      expect(demoErrors({ ...demoEnv, APP_ENV: "production" })).toContain("APP_ENV");
+      expect(demoErrors({ ...demoEnv, APP_ENV: "local" })).toContain("APP_ENV");
+      expect(demoErrors({ ...demoEnv, APP_ENV: undefined })).toContain("APP_ENV");
+    });
+    it("is NOT a back door: https, a real database, a long cron secret and no seed password still apply", () => {
+      expect(demoErrors({ ...demoEnv, NEXT_PUBLIC_SITE_URL: "http://demo.example.com" })).toContain("NEXT_PUBLIC_SITE_URL");
+      expect(demoErrors({ ...demoEnv, NEXT_PUBLIC_SITE_URL: "https://localhost:3000" })).toContain("NEXT_PUBLIC_SITE_URL");
+      expect(demoErrors({ ...demoEnv, NEXT_PUBLIC_SUPABASE_URL: "http://127.0.0.1:54321" })).toContain("NEXT_PUBLIC_SUPABASE_URL");
+      expect(demoErrors({ ...demoEnv, CRON_SECRET: "short" })).toContain("CRON_SECRET");
+      expect(demoErrors({ ...demoEnv, CRON_SECRET: undefined })).toContain("CRON_SECRET");
+      expect(demoErrors({ ...demoEnv, SEED_DEMO_PASSWORD: "Demo!2026" })).toContain("SEED_DEMO_PASSWORD");
+      expect(demoErrors({ ...demoEnv, LOGIN_RATE_LIMIT_PER_MINUTE: "1000" })).toContain("LOGIN_RATE_LIMIT_PER_MINUTE");
+    });
+    it("still needs the keys the app cannot start without", () => {
+      expect(demoErrors({ ...demoEnv, SUPABASE_SERVICE_ROLE_KEY: undefined })).toContain("SUPABASE_SERVICE_ROLE_KEY");
+      expect(demoErrors({ ...demoEnv, QR_SIGNING_PRIVATE_KEY_B64: undefined })).toContain("QR_SIGNING_PRIVATE_KEY_B64");
+    });
+    it("the strict production check still refuses the very same demo environment (the demo mode did not loosen production)", () => {
+      const asProduction = checkEnv(demoEnv, { production: true }).filter((f) => f.level === "error").map((f) => f.name);
+      expect(asProduction).toEqual(expect.arrayContaining(["APP_ENV", "PAYMENT_PROVIDER"]));
+    });
+  });
+
   it("never prints a value", () => {
     const text = formatFindings(checkEnv({ ...good, STRIPE_SECRET_KEY: "sk_test_SUPERSECRET", CRON_SECRET: "tiny" }, { production: true }));
     expect(text).not.toContain("SUPERSECRET");

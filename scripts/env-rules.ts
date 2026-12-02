@@ -14,7 +14,12 @@ const isLocalHost = (v: string) => { try { const h = new URL(v).hostname; return
 /** Variables the app cannot start without. */
 const REQUIRED = ["NEXT_PUBLIC_SITE_URL", "ALLOWED_ORIGINS", "NEXT_PUBLIC_SUPABASE_URL", "NEXT_PUBLIC_SUPABASE_ANON_KEY", "SUPABASE_SERVICE_ROLE_KEY", "QR_SIGNING_PRIVATE_KEY_B64", "QR_PUBLIC_KEYS_JSON"] as const;
 
-export function checkEnv(env: Env, opts: { production: boolean }): Finding[] {
+/**
+ * `production`: a real launch. `demo`: a PUBLIC DEMO (a link anyone can open): simulated payments and demo accounts are the point, so they are allowed,
+ * but everything that protects a site on the internet still applies. A demo is not a back door: it keeps https, a real database, a long cron secret and
+ * the ban on the seed password in the environment, and it adds one rule of its own (it must say it is a demo).
+ */
+export function checkEnv(env: Env, opts: { production: boolean; demo?: boolean }): Finding[] {
   const out: Finding[] = [];
   const add = (level: Level, name: string, message: string) => out.push({ level, name, message });
 
@@ -39,14 +44,22 @@ export function checkEnv(env: Env, opts: { production: boolean }): Finding[] {
     } catch { add("error", "QR_PUBLIC_KEYS_JSON", "is not valid JSON"); }
   }
 
-  if (!opts.production) return out;
+  if (!opts.production && !opts.demo) return out;
+  const demo = Boolean(opts.demo);
 
   // ---- production only: nothing simulated may run, and the basics must be safe ----
-  if ((env.APP_ENV ?? "local") !== "production") add("error", "APP_ENV", 'must be "production" for a production deploy');
-  if (provider === "mock") add("error", "PAYMENT_PROVIDER", "mock payments are forbidden in production");
-  if (!blank(env.DEMO_HOLD_SECONDS)) add("error", "DEMO_HOLD_SECONDS", "is forbidden in production");
-  if (env.DEMO_DOOR_ALWAYS_OPEN === "true") add("error", "DEMO_DOOR_ALWAYS_OPEN", "is forbidden in production");
-  if (Number(env.LOGIN_RATE_LIMIT_PER_MINUTE ?? 10) > 20) add("error", "LOGIN_RATE_LIMIT_PER_MINUTE", "may not exceed 20 in production");
+  if (demo) {
+    // the one thing a demo MUST do: say so. APP_ENV=demo is what shows the "Prototype, fictional data" banner and turns the mock payments on.
+    if ((env.APP_ENV ?? "local") !== "demo") add("error", "APP_ENV", 'must be "demo" for a public demo (it shows the fictional-data banner and enables simulated payments)');
+    if (provider !== "mock") add("warn", "PAYMENT_PROVIDER", "is not mock: a demo normally uses simulated payments so no card is ever charged");
+  } else {
+    if ((env.APP_ENV ?? "local") !== "production") add("error", "APP_ENV", 'must be "production" for a production deploy');
+    if (provider === "mock") add("error", "PAYMENT_PROVIDER", "mock payments are forbidden in production");
+    if (!blank(env.DEMO_HOLD_SECONDS)) add("error", "DEMO_HOLD_SECONDS", "is forbidden in production");
+    if (env.DEMO_DOOR_ALWAYS_OPEN === "true") add("error", "DEMO_DOOR_ALWAYS_OPEN", "is forbidden in production");
+  }
+  // a login form on the internet is rate limited in both modes
+  if (Number(env.LOGIN_RATE_LIMIT_PER_MINUTE ?? 10) > 20) add("error", "LOGIN_RATE_LIMIT_PER_MINUTE", "may not exceed 20 on a public site");
   if (blank(env.CRON_SECRET) || env.CRON_SECRET!.length < 32) add("error", "CRON_SECRET", "must be at least 32 characters");
   if (!blank(env.SEED_DEMO_PASSWORD)) add("error", "SEED_DEMO_PASSWORD", "must not be set where real people sign in (seed scripts are for local and demo databases only)");
   if (!blank(env.SUPABASE_DB_URL)) add("warn", "SUPABASE_DB_URL", "is only needed by tests and seed scripts; remove it from the hosting environment");
@@ -57,7 +70,7 @@ export function checkEnv(env: Env, opts: { production: boolean }): Finding[] {
   if (!blank(env.NEXT_PUBLIC_SUPABASE_URL) && isUrl(env.NEXT_PUBLIC_SUPABASE_URL!) && isLocalHost(env.NEXT_PUBLIC_SUPABASE_URL!)) add("error", "NEXT_PUBLIC_SUPABASE_URL", "points at a local database");
   if (!blank(env.ALLOWED_ORIGINS) && /localhost|127\.0\.0\.1/.test(env.ALLOWED_ORIGINS!)) add("warn", "ALLOWED_ORIGINS", "still lists localhost");
   if (!blank(env.STRIPE_SECRET_KEY) && env.STRIPE_SECRET_KEY!.startsWith("sk_test_")) add("warn", "STRIPE_SECRET_KEY", "is a test-mode key (fine for a demo, not for real sales)");
-  if (ask === "rules") add("warn", "ASK_MODE", "is rules: Ask works, but without the language model");
+  if (ask === "rules" && !demo) add("warn", "ASK_MODE", "is rules: Ask works, but without the language model");
   if (!blank(env.SUPABASE_SERVICE_ROLE_KEY) && env.SUPABASE_SERVICE_ROLE_KEY === env.NEXT_PUBLIC_SUPABASE_ANON_KEY) add("error", "SUPABASE_SERVICE_ROLE_KEY", "equals the anon key");
   return out;
 }
