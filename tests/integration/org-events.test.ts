@@ -8,7 +8,9 @@ afterAll(closePool);
 
 /** Two organizations: A with a live event, an ended event, a draft and a sold-out event; B with one live event. */
 async function world(c: PoolClient) {
-  await c.query("select set_config('app.now_override', $1, true)", ["2026-11-30T12:00:00+02:00"]);
+  // The fixtures below are dated with the database's now(), so the app clock must be the SAME moment: pinning it to a fixed past date made these tests
+  // pass on the day they were written and fail a day or two later (a sale "started yesterday" is after a clock stuck at 30 November).
+  await c.query("select set_config('app.now_override', $1, true)", [new Date().toISOString()]);
   const a = await makeOrg(c), b = await makeOrg(c);
   const slugA = (await c.query("select slug from organizations where id=$1", [a])).rows[0].slug as string;
   const venue = await makeVenue(c, 300, a);

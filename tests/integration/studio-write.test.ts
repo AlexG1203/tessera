@@ -10,7 +10,9 @@ beforeAll(async () => { await q("insert into app_settings values ('environment',
 afterAll(closePool);
 
 async function world(c: PoolClient) {
-  await c.query("select set_config('app.now_override', $1, true)", ["2026-11-30T12:00:00+02:00"]);
+  // The fixtures below are dated with the database's now(), so the app clock must be the SAME moment: pinning it to a fixed past date made these tests
+  // pass on the day they were written and fail a day or two later (a sale "started yesterday" is after a clock stuck at 30 November).
+  await c.query("select set_config('app.now_override', $1, true)", [new Date().toISOString()]);
   const org = await makeOrg(c), other = await makeOrg(c);
   const owner = await makeUser(c, "Owner O"), manager = await makeUser(c, "Manager M"), viewer = await makeUser(c, "Viewer V"), foreign = await makeUser(c, "Foreign F");
   for (const [u, role] of [[owner, "owner"], [manager, "manager"], [viewer, "viewer"]] as const) await c.query("insert into organization_members values ($1,$2,$3)", [org, u.id, role]);
