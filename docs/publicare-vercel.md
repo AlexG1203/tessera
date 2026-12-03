@@ -4,6 +4,16 @@ Rezultat: un link `https://…vercel.app` care merge oricând, fără laptopul t
 
 **Ce e și ce nu e:** un **demo public**. Plățile sunt simulate, datele sunt fictive, oricine are linkul poate folosi conturile de demo. Nu pune nimic real în el.
 
+## Calea scurtă (recomandată): 3 comenzi
+
+```
+npm run deploy:prepare     # scrie .env.vercel și .env.deploy, cu chei NOI de semnare și CRON_SECRET generate
+npm run deploy:check       # spune, pe nume, ce mai ai de completat (nu afișează valori)
+npm run deploy:db          # migrări + date de demo pe baza online (3 pași, se oprește la prima eroare)
+```
+
+Completezi doar 4 valori: în `.env.vercel` cele trei de la Supabase (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`), în `.env.deploy` adresa *Session pooler* (`SUPABASE_DB_URL`). Apoi lipești `.env.vercel` în Vercel (Settings → Environment Variables → Import), dezactivezi Deployment Protection și faci Redeploy. Pașii de mai jos explică același lucru în detaliu.
+
 ## Ce poate face fiecare
 
 | Pas | Cine | De ce |
