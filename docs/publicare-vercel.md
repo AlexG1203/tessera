@@ -94,7 +94,18 @@ node --env-file=.env.deploy node_modules/tsx/dist/cli.mjs scripts/seed/index.ts 
 | `PAYMENT_PROVIDER` | `mock` |
 | `ASK_MODE` | `rules` |
 
+Opțional, pentru extrele din demo (hartă, analiză, coduri promo, pagina organizatorului, duplicare, recomandări, anularea unui eveniment): `FEATURE_MAP`, `FEATURE_ANALYTICS`, `FEATURE_PROMO`, `FEATURE_ORG_PAGE`, `FEATURE_DUPLICATE`, `FEATURE_REFERRAL`, `FEATURE_CANCEL_EVENT`, fiecare cu valoarea `true`. Se aplică doar la un deploy nou (`FEATURE_MAP` e citită la build).
+
 **Nu adăuga** `SUPABASE_DB_URL`, `SEED_DEMO_PASSWORD`, `DEMO_HOLD_SECONDS` sau `DEMO_DOOR_ALWAYS_OPEN`.
+
+**Chei Supabase:** cheile noi (`sb_publishable_…`, `sb_secret_…`) pot fi respinse cu „Invalid JWT". Dacă apare, folosește cheile din fila **Legacy anon, service_role API keys** (încep cu `eyJ…`).
+
+**Alte setări care strică linkul public dacă lipsesc:**
+- Vercel → Settings → **Deployment Protection**: dezactivează *Vercel Authentication* pentru Production.
+- Supabase → Authentication → Providers → Email: dezactivează *Confirm email* (altfel conturile noi cer confirmare prin email). Conturile de demo nu sunt afectate.
+- Orice variabilă schimbată se aplică doar după **Redeploy**.
+
+**Dacă ceva pică după deploy:** în Vercel → Runtime Logs caută linia `database_error`. `pg_code` `PGRST202` = baza online nu are tabele (pasul 3 nefăcut); o cheie respinsă apare ca `PGRST301` sau „Invalid API key".
 
 4. **Deploy.** După primul deploy, copiezi adresa în `NEXT_PUBLIC_SITE_URL` și `ALLOWED_ORIGINS` și faci **Redeploy**. Fără asta, paginile se văd, dar fiecare click (login, cumpărare) primește eroare 403: aplicația acceptă acțiuni doar de la adresele din `ALLOWED_ORIGINS`.
 
