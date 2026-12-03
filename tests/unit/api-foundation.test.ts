@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ApiError, fromPgError, isRetryablePg, messageFor } from "@/lib/api/errors";
 import { assertJson, assertSameOrigin, parseAllowedOrigins } from "@/lib/api/origin";
 import { RateLimiter } from "@/lib/api/rate-limit";
@@ -156,5 +156,71 @@ describe("session cookie hardening", () => {
   });
   it("keeps the lifetime and domain the library chose", () => {
     expect(hardenCookie({ maxAge: 34560000, domain: "tessera.example" }, "https://tessera.example")).toMatchObject({ maxAge: 34560000, domain: "tessera.example" });
+  });
+});
+
+describe("an unexpected database error is explained to the operator and never to the visitor", () => {
+  const capture = () => {
+    const lines: string[] = [];
+    const spy = vi.spyOn(console, "error").mockImplementation((l: unknown) => { lines.push(String(l)); });
+    return { lines, done: () => spy.mockRestore() };
+  };
+
+  it("logs the database's own code and message, and the response still says only the generic sentence", () => {
+    const c = capture();
+    const e = fromPgError({ code: "PGRST202", message: "Could not find the function public.search_events(p_q) in the schema cache", hint: "Perhaps you meant to call another function" });
+    c.done();
+    expect(e.status).toBe(500);
+    expect(e.code).toBe("internal_error");
+    expect(e.message).toBe("Something went wrong on our side. Try again.");          // the visitor sees nothing of the cause
+    expect(JSON.stringify(e)).not.toContain("search_events");
+    expect(c.lines).toHaveLength(1);
+    const logged = JSON.parse(c.lines[0]!);
+    expect(logged).toMatchObject({ level: "error", event: "database_error", pg_code: "PGRST202" });
+    expect(logged.message).toContain("Could not find the function public.search_events");   // the operator sees the cause
+  });
+
+  it("tells an empty database apart from a rejected key, which is the whole point", () => {
+    const c = capture();
+    fromPgError({ code: "PGRST202", message: "Could not find the function public.search_events in the schema cache" });
+    fromPgError({ code: "PGRST301", message: "JWSError JWSInvalidSignature" });
+    fromPgError({ message: "Invalid API key" });
+    c.done();
+    const [a, b, d] = c.lines.map((l) => JSON.parse(l));
+    expect(a.pg_code).toBe("PGRST202");
+    expect(b.pg_code).toBe("PGRST301");
+    expect(d.pg_code).toBeNull();
+    expect(d.message).toBe("Invalid API key");
+  });
+
+  it("keeps the log line short and on one line, whatever the database sends", () => {
+    const c = capture();
+    fromPgError({ code: "XX000", message: "line one\nline two\n\n" + "x".repeat(2000), details: "y".repeat(2000) });
+    c.done();
+    const logged = JSON.parse(c.lines[0]!);
+    expect(c.lines[0]).not.toContain("\n");
+    expect(logged.message.length).toBeLessThanOrEqual(300);
+    expect(logged.details.length).toBeLessThanOrEqual(300);
+    expect(logged.message.startsWith("line one line two")).toBe(true);
+  });
+
+  it("stays quiet when Next cancels a request while it builds the static part of a page (not a database fault)", () => {
+    const c = capture();
+    const e = fromPgError({ code: "", message: "Error: During prerendering, fetch() rejects when the prerender is complete. Typically these errors are handled by React" });
+    fromPgError({ code: "XX000", message: "a real failure" });
+    c.done();
+    expect(e.status).toBe(500);                       // the response is unchanged
+    expect(c.lines).toHaveLength(1);                  // only the real failure is logged
+    expect(JSON.parse(c.lines[0]!).message).toBe("a real failure");
+  });
+
+  it("stays quiet for errors it understands (a sold-out hold is not an incident)", () => {
+    const c = capture();
+    fromPgError({ code: "TS409", message: "sold_out" });
+    fromPgError({ code: "23505", message: "duplicate key" });
+    fromPgError({ code: "42501", message: "permission denied" });
+    fromPgError({ code: "40P01", message: "deadlock detected" });
+    c.done();
+    expect(c.lines).toEqual([]);
   });
 });

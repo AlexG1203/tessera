@@ -100,8 +100,23 @@ export function fromPgError(e: PgLikeError): ApiError {
     case "42501": // permission denied (RLS or privilege)
       return new ApiError("forbidden", 403, messageFor("forbidden"));
     default:
-      return new ApiError("internal_error", 500, messageFor("internal_error")); // never leak the database message
+      // The VISITOR gets the generic sentence (never the database message), but the OPERATOR must be able to tell what broke: an empty database, a
+      // rejected key and a missing permission all land here and would otherwise be indistinguishable in the host's log. One structured line, once.
+      logUnexpected(e);
+      return new ApiError("internal_error", 500, messageFor("internal_error"));
   }
+}
+
+/**
+ * Writes WHY a database call failed to the server log (never to the response). Codes and messages of the database, nothing the visitor typed.
+ * The text is cut short on purpose: it is a diagnosis, not a data dump.
+ */
+function logUnexpected(e: PgLikeError): void {
+  // Not a database fault: while Next builds the static part of a page it cancels the requests still in flight, and the client reports that as an
+  // error object. React discards that pass and renders for real. Logging it would bury the failures an operator needs to see.
+  if ((e.message ?? "").includes("During prerendering, fetch() rejects")) return;
+  const clip = (v: string | null | undefined) => (v ?? "").replace(/\s+/g, " ").slice(0, 300);
+  console.error(JSON.stringify({ level: "error", event: "database_error", pg_code: e.code ?? null, message: clip(e.message), hint: clip(e.hint), details: clip(e.details ?? e.detail) }));
 }
 
 export function isRetryablePg(e: PgLikeError): boolean {
