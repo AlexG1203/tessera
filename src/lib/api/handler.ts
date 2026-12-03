@@ -30,7 +30,8 @@ export interface HandlerOptions<TBody extends z.ZodType | undefined, TQuery exte
   body?: TBody;
   query?: TQuery;
   /** bucket name and limit; the key is the user id, else the client IP */
-  rateLimit?: { name: string; limit: Limit };
+  /** the limit, or a function that returns it when the request arrives (for a limit that comes from configuration, which is only known at run time) */
+  rateLimit?: { name: string; limit: Limit | (() => Limit) };
   /** status for a successful response (default 200) */
   status?: number;
   run: (ctx: HandlerContext<Infer<TBody>, Infer<TQuery>>) => Promise<unknown>;
@@ -81,7 +82,7 @@ export function handler<TBody extends z.ZodType | undefined = undefined, TQuery 
       const user = (opts.auth ?? "public") === "user" ? await requireUser() : null;
       userId = user?.id ?? null;
 
-      if (opts.rateLimit) defaultLimiter.check(`${opts.rateLimit.name}:${userId ?? clientIp(req)}`, opts.rateLimit.limit);
+      if (opts.rateLimit) defaultLimiter.check(`${opts.rateLimit.name}:${userId ?? clientIp(req)}`, typeof opts.rateLimit.limit === "function" ? opts.rateLimit.limit() : opts.rateLimit.limit);
 
       let body: unknown = undefined;
       if (opts.body) {

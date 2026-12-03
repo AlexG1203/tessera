@@ -129,3 +129,15 @@ describe("feature flags (should-have features)", () => {
     for (const v of ["1", "yes", "TRUE"]) await expect(load({ FEATURE_DUPLICATE: v }), v).rejects.toThrow(/FEATURE_DUPLICATE/);
   });
 });
+
+describe("ask rate limit setting", () => {
+  const prod = { APP_ENV: "production", PAYMENT_PROVIDER: "stripe", STRIPE_SECRET_KEY: "sk_live_x", STRIPE_WEBHOOK_SECRET: "whsec_x", NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY: "pk_live_x", CRON_SECRET: "x".repeat(32) };
+  it("defaults to 10 a minute and may be raised outside production (the browser suite asks far more often than that)", async () => {
+    expect((await load()).env.ASK_RATE_LIMIT_PER_MINUTE).toBe(10);
+    expect((await load({ ASK_RATE_LIMIT_PER_MINUTE: "1000" })).env.ASK_RATE_LIMIT_PER_MINUTE).toBe(1000);
+  });
+  it("production may not exceed 20, because a public endpoint with a language model behind it costs money per call", async () => {
+    expect((await load({ ...prod, ASK_RATE_LIMIT_PER_MINUTE: "20" })).env.ASK_RATE_LIMIT_PER_MINUTE).toBe(20);
+    await expect(load({ ...prod, ASK_RATE_LIMIT_PER_MINUTE: "1000" })).rejects.toThrow(/ASK_RATE_LIMIT_PER_MINUTE/);
+  });
+});

@@ -1,6 +1,17 @@
 import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
+/**
+ * Ask is limited to 10 requests a minute PER VISITOR, and the server keeps that limit as it is in production. In real life every visitor is a different
+ * address, but a test run is one machine, so all these tests would share one allowance and the later ones would be refused for nothing the test is about.
+ * So each test is a different visitor: it sends its own address in x-forwarded-for, which is what the server (and Vercel in front of it) uses to tell
+ * visitors apart. The test that PROVES the limit ("is limited to 10 a minute") still sends 13 requests as ONE visitor, unchanged.
+ */
+test.beforeEach(async ({ context }, testInfo) => {
+  const n = Array.from(testInfo.title + testInfo.workerIndex + testInfo.repeatEachIndex).reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7);
+  await context.setExtraHTTPHeaders({ "x-forwarded-for": `10.${(n >>> 16) & 255}.${(n >>> 8) & 255}.${n & 255}` });
+});
+
 /** F8 Ask Tessera in a real browser, in rules mode (no key). The demo window is 29 Nov to 5 Dec 2026 (seed shift 0). */
 const ask = (q: string) => `/ask?q=${encodeURIComponent(q)}`;
 const cards = (page: import("@playwright/test").Page) => page.locator("article h3");

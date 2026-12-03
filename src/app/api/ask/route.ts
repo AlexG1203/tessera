@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { handler } from "@/lib/api/handler";
+import { getEnv } from "@/lib/config/env";
 import { answer } from "@/lib/ask/engine";
 import { askTessera } from "@/lib/ask";
 import { resolvedFiltersSchema } from "@/lib/ask/types";
@@ -17,7 +18,8 @@ const bodySchema = z.union([
 export const POST = handler({
   auth: "public",
   body: bodySchema,
-  rateLimit: { name: "ask", limit: { max: 10, perSeconds: 60 } },
+  // 10 a minute by default; a test run raises it (ASK_RATE_LIMIT_PER_MINUTE), and production refuses anything above 20
+  rateLimit: { name: "ask", limit: () => ({ max: getEnv().ASK_RATE_LIMIT_PER_MINUTE, perSeconds: 60 }) },
   run: async ({ body }) => {
     const now = new Date();
     if ("filters" in body) {

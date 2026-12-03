@@ -28,6 +28,7 @@ export default defineConfig({
       NEXT_PUBLIC_SITE_URL: `http://localhost:${PORT}`,
       ALLOWED_ORIGINS: `http://localhost:${PORT}`,
       LOGIN_RATE_LIMIT_PER_MINUTE: "1000",
+      ASK_RATE_LIMIT_PER_MINUTE: "1000",
       DEMO_DOOR_ALWAYS_OPEN: "true",
       FEATURE_DUPLICATE: "true",
       FEATURE_ORG_PAGE: "true",

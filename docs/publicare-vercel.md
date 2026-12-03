@@ -29,27 +29,39 @@ npm run keys:generate
 
 Îți afișează `QR_SIGNING_PRIVATE_KEY_B64` și `QR_PUBLIC_KEYS_JSON`. **Folosește chei NOI pentru online**, nu cele din `.env.local` (cele locale nu trebuie să ajungă pe un server public).
 
-## Pasul 3. Baza de date online — local, 3 comenzi
+## Pasul 3. Baza de date online — local, în 4 pași
 
-Creează un fișier `.env.deploy` în rădăcina proiectului (este ignorat de git, ca `.env.local`) cu:
+Aici pui tabelele și datele fictive în baza Supabase online. **Parola bazei nu trece prin nimeni altcineva decât prin calculatorul tău.**
+
+**3.1 Adresa de conexiune.** În Supabase: **Connect** (butonul de sus) → **Session pooler** → copiezi adresa care arată ca:
 
 ```
-SUPABASE_DB_URL=<connection string de la pasul 1.4>
+postgresql://postgres.xxxxxxxx:[YOUR-PASSWORD]@aws-0-eu-central-1.pooler.supabase.com:5432/postgres
+```
+
+Înlocuiești `[YOUR-PASSWORD]` cu parola bazei (cea salvată la crearea proiectului). Dacă parola are caractere speciale (`@ : / # ? %`), trebuie scrise codificat (de exemplu `@` devine `%40`); cel mai simplu e să **resetezi parola** (Project Settings → Database → Reset database password) și să-ți generezi una doar din litere și cifre.
+
+**3.2 Fișierul `.env.deploy`** în rădăcina proiectului (ignorat de git, ca `.env.local`). **Atât, nimic mai mult**: migrările și datele nu au nevoie de cheile API.
+
+```
+SUPABASE_DB_URL=<adresa de la 3.1, cu parola pusă>
 APP_ENV=demo
 SEED_DEMO_PASSWORD=Demo!2026
-NEXT_PUBLIC_SUPABASE_URL=<Project URL>
-NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon>
-SUPABASE_SERVICE_ROLE_KEY=<service_role>
 ```
 
-Apoi:
+**3.3 Tabelele (migrările).** Mai întâi o probă care **nu schimbă nimic**, ca să vezi că adresa e bună și ce se va aplica:
 
 ```
-npx supabase link --project-ref <ref-ul-proiectului>
-npx supabase db push
+npx supabase db push --dry-run --remote=<aceeași adresă de la 3.1>
 ```
 
-`db push` aplică cele 39 de migrări pe baza online. Apoi marchezi baza ca „demo” și încarci datele fictive:
+Trebuie să listeze cele 39 de migrări. Dacă dă o eroare de conexiune, adresa sau parola sunt greșite și **nu s-a schimbat nimic**. Dacă arată corect, rulezi aceeași comandă fără `--dry-run` și cu `--yes` (Supabase cere confirmare explicită pentru baze online):
+
+```
+npx supabase db push --yes --remote=<aceeași adresă de la 3.1>
+```
+
+**3.4 Datele de demo** (conturile, evenimentele, vânzările fictive; durează ~30 de secunde):
 
 ```
 node --env-file=.env.deploy node_modules/tsx/dist/cli.mjs scripts/seed/index.ts --reset
