@@ -1,7 +1,7 @@
 import "server-only";
 import type { User } from "@supabase/supabase-js";
 import { connection } from "next/server";
-import { ApiError } from "@/lib/api/errors";
+import { ApiError, fromPgError } from "@/lib/api/errors";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { createAdminSupabase } from "@/lib/supabase/admin";
 
@@ -39,7 +39,8 @@ export async function getMemberships(userId: string): Promise<Memberships> {
     admin.from("organization_members").select("organization_id, role").eq("user_id", userId),
     admin.from("event_staff").select("event_id, role").eq("user_id", userId),
   ]);
-  if (orgs.error || staff.error) throw new ApiError("internal_error", 500);
+  // Through fromPgError so the operator's log says WHY (a rejected service key, a missing table); the visitor still gets the generic sentence.
+  if (orgs.error || staff.error) throw fromPgError((orgs.error ?? staff.error)!);
   return { orgs: (orgs.data ?? []) as Memberships["orgs"], staff: (staff.data ?? []) as Memberships["staff"] };
 }
 

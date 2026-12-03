@@ -61,12 +61,30 @@ export async function finishHistory(ctx: FinishContext) {
     if (valid.length < target) throw new Error(`${e.key}: ${valid.length} valid tickets, cannot check in ${target}`);
     const chosen = shuffle(rng, valid).slice(0, target);
     const gates = ["Main", "North", "Main", "East"];
-    for (let i = 0; i < chosen.length; i++) {
-      const t = chosen[i]!;
-      const when = new Date(eventStart.getTime() - 3_600_000 + (i / chosen.length) * 3 * 3_600_000);
-      await c.query("select set_config('app.now_override', $1, false)", [when.toISOString()]);
-      const r = (await c.query("select public.check_in($1,$2,$3,$4,$5,$6,'scan',null,true,120) r", [scanner, ev.id, t.id, t.event_id, t.credential_version, gates[i % gates.length]])).rows[0].r;
-      if (r.result !== "entered") throw new Error(`${e.key}: seed scan ${i} returned ${r.result}`);
+    // Same check_in call per ticket, same clock per scan, run inside the database in batches (one round trip per batch; see history.ts for why).
+    await c.query(`
+      create or replace function pg_temp.seed_scans(p jsonb) returns jsonb language plpgsql as $f$
+      declare it jsonb; r jsonb; bad jsonb := '[]'::jsonb;
+      begin
+        for it in select * from jsonb_array_elements(p) loop
+          perform set_config('app.now_override', it->>'at', false);
+          r := public.check_in((it->>'scanner')::uuid, (it->>'event')::uuid, (it->>'ticket')::uuid, (it->>'event')::uuid,
+                               (it->>'ver')::int, it->>'gate', 'scan', null, true, 120);
+          if r->>'result' <> 'entered' then bad := bad || jsonb_build_array(jsonb_build_object('i', (it->>'i')::int, 'result', r->>'result')); end if;
+        end loop;
+        return bad;
+      end $f$`);
+    const SCAN_BATCH = 250;
+    for (let start = 0; start < chosen.length; start += SCAN_BATCH) {
+      const payload = chosen.slice(start, start + SCAN_BATCH).map((t, k) => {
+        const i = start + k;
+        return {
+          i, scanner, event: t.event_id, ticket: t.id, ver: t.credential_version, gate: gates[i % gates.length],
+          at: new Date(eventStart.getTime() - 3_600_000 + (i / chosen.length) * 3 * 3_600_000).toISOString(),
+        };
+      });
+      const bad = (await c.query("select pg_temp.seed_scans($1::jsonb) r", [JSON.stringify(payload)])).rows[0].r as Array<{ i: number; result: string }>;
+      if (bad.length) throw new Error(`${e.key}: seed scan ${bad[0]!.i} returned ${bad[0]!.result}`);
     }
     log(`${e.key}: ${e.refunded} refunded, ${target} checked in`);
   }

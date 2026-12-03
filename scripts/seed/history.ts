@@ -48,19 +48,38 @@ export async function seedHistory(ctx: HistoryContext) {
   const refunds: Array<{ order: string; user: string }> = [];
   await c.query("begin");
   try {
-    for (const o of orders) {
-      const ev = world.events[o.eventKey]!;
-      const tier = ev.tiers[o.tierName]!;
-      const user = buyerId(o);
-      const at = o.at.toISOString();
-      await c.query("select set_config('app.now_override', $1, true)", [at]);
-      const hold = (await c.query("select public.reserve_inventory($1,$2,$3,600) r", [user, tier, o.quantity])).rows[0].r;
-      const order = (await c.query("select public.create_order($1,$2,$3,'mock',null,null) r", [user, `seed-${done}-${Date.now().toString(36)}`, hold.hold_id])).rows[0].r;
-      await c.query("select public.begin_payment($1,$2,$3,600)", [user, order.order.id, order.payment.id]);
-      await c.query("select public.apply_payment_event('mock', $1, 'payment_succeeded', null, $2, $3, null, '{}'::jsonb)", [`seed_${order.order.id}`, order.payment.id, order.payment.amount_cents]);
-      if (o.refund) refunds.push({ order: order.order.id, user });
-      done++;
-      if (done % 500 === 0) log(`orders written: ${done}/${orders.length}`);
+    // The same four SQL calls per order, in the same order, each under its own clock override. They run INSIDE the database in batches: from a
+    // laptop to a hosted database every round trip costs tens of milliseconds, and 2,786 orders x 5 statements would take the better part of an
+    // hour. A batch is one round trip. (The function is temporary: it vanishes with the connection and touches nothing but what the calls do.)
+    await c.query(`
+      create or replace function pg_temp.seed_orders(p jsonb) returns jsonb language plpgsql as $f$
+      declare it jsonb; hold jsonb; ord jsonb; res jsonb := '[]'::jsonb;
+      begin
+        for it in select * from jsonb_array_elements(p) loop
+          perform set_config('app.now_override', it->>'at', true);
+          hold := public.reserve_inventory((it->>'user')::uuid, (it->>'tier')::uuid, (it->>'qty')::int, 600);
+          ord := public.create_order((it->>'user')::uuid, it->>'idem', (hold->>'hold_id')::uuid, 'mock', null, null);
+          perform public.begin_payment((it->>'user')::uuid, (ord->'order'->>'id')::uuid, (ord->'payment'->>'id')::uuid, 600);
+          perform public.apply_payment_event('mock', 'seed_' || (ord->'order'->>'id'), 'payment_succeeded', null,
+                                             (ord->'payment'->>'id')::uuid, (ord->'payment'->>'amount_cents')::int, null, '{}'::jsonb);
+          res := res || jsonb_build_array(ord->'order'->>'id');
+        end loop;
+        return res;
+      end $f$`);
+    const BATCH = 250;
+    for (let start = 0; start < orders.length; start += BATCH) {
+      const slice = orders.slice(start, start + BATCH);
+      const payload = slice.map((o, i) => ({
+        at: o.at.toISOString(),
+        user: buyerId(o),
+        tier: world.events[o.eventKey]!.tiers[o.tierName]!,
+        qty: o.quantity,
+        idem: `seed-${start + i}-${Date.now().toString(36)}`,
+      }));
+      const ids = (await c.query("select pg_temp.seed_orders($1::jsonb) r", [JSON.stringify(payload)])).rows[0].r as string[];
+      slice.forEach((o, i) => { if (o.refund) refunds.push({ order: ids[i]!, user: payload[i]!.user }); });
+      done += slice.length;
+      log(`orders written: ${done}/${orders.length}`);
     }
     await c.query("commit");
   } catch (e) {
